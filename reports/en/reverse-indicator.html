@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>XHS Retail Bagholder Contrarian Signal</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #1b1f24;
+      --muted: #667085;
+      --line: #d8dee8;
+      --red: #d74f45;
+      --amber: #b7791f;
+      --green: #227a52;
+      --blue: #2868b7;
+      --shadow: 0 8px 24px rgba(24, 35, 54, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 44px; }
+    .nav { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 13px; font-weight: 700; }
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      padding: 24px 0 22px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 22px;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 42px); line-height: 1.12; letter-spacing: 0; }
+    h2 { margin: 0 0 12px; font-size: 20px; letter-spacing: 0; }
+    h3 { margin: 0 0 8px; font-size: 16px; letter-spacing: 0; }
+    p { margin: 0 0 10px; }
+    .subtitle { max-width: 760px; color: var(--muted); font-size: 15px; }
+    .stamp { text-align: right; color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .grid { display: grid; gap: 16px; }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .kpi { min-height: 132px; display: flex; flex-direction: column; justify-content: space-between; }
+    .kpi .label { color: var(--muted); font-size: 13px; }
+    .kpi .value { font-size: 30px; line-height: 1.1; font-weight: 750; }
+    .kpi .note { color: var(--muted); font-size: 13px; }
+    .summary { display: grid; grid-template-columns: 1.05fr .95fr; gap: 16px; align-items: start; }
+    .takeaways { margin: 0; padding-left: 18px; }
+    .takeaways li { margin: 8px 0; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: #fbfcfe;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .pill.good { color: var(--green); border-color: rgba(34,122,82,.28); background: rgba(34,122,82,.08); }
+    .pill.warn { color: var(--amber); border-color: rgba(183,121,31,.28); background: rgba(183,121,31,.08); }
+    .pill.bad { color: var(--red); border-color: rgba(215,79,69,.28); background: rgba(215,79,69,.08); }
+    .chart-box { min-height: 390px; }
+    svg { width: 100%; height: auto; display: block; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 980px; background: #fff; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { text-align: left; color: #344054; font-size: 12px; background: #f8fafc; position: sticky; top: 0; }
+    tr:last-child td { border-bottom: 0; }
+    .rank { font-weight: 750; color: #111827; }
+    .small { color: var(--muted); font-size: 12px; }
+    .stock-card { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: #fff; }
+    .stock-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; margin-bottom: 10px; }
+    .stock-title { font-size: 18px; font-weight: 760; }
+    .code { color: var(--muted); font-size: 13px; margin-left: 6px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+    .metric { border: 1px solid #edf0f5; border-radius: 6px; padding: 8px; background: #fbfcfe; }
+    .metric b { display: block; font-size: 14px; }
+    .metric span { color: var(--muted); font-size: 12px; }
+    .evidence { margin-top: 10px; padding: 10px; border-radius: 6px; background: #f7f8fb; border: 1px solid #edf0f5; color: #3b4655; }
+    .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .legend { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .source-list { margin: 0; padding-left: 18px; }
+    .source-list li { margin: 6px 0; }
+    .footnote { color: var(--muted); font-size: 12px; }
+    @media (max-width: 880px) {
+      header, .summary, .grid.cols-2, .grid.cols-3, .cards-grid { grid-template-columns: 1fr; }
+      .stamp { text-align: left; }
+      .metrics { grid-template-columns: 1fr; }
+      .wrap { padding: 20px 14px 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="nav">
+      <a href="/?lang=en">Back to index</a>
+      <a href="/reports/reverse-indicator.html">中文版本</a>
+    </div>
+    <header>
+      <div>
+        <h1>XHS Retail Bagholder Contrarian Signal</h1>
+        <div class="subtitle">This report does not look for who lost the most money. It converts retail bagholder emotion on Xiaohongshu into a verifiable contrarian watchlist: whether the company still works, whether catalysts remain, and whether price action is near a possible re-rating zone.</div>
+      </div>
+      <div class="stamp">
+        Sample cutoff: 2026-05-31<br />
+        Market data through: 2026-05-29 close<br />
+        Version: v1 sample report
+      </div>
+    </header>
+
+    <div class="grid cols-3">
+      <section class="kpi">
+        <div class="label">XHS observations</div>
+        <div class="value">20 keyword groups</div>
+        <div class="note">Searches covered trapped positions, heavy losses, cutting losses, averaging down, breaking even, and specific tickers.</div>
+      </section>
+      <section class="kpi">
+        <div class="label">Signal definition</div>
+        <div class="value">Retail first</div>
+        <div class="note">Personal posts and comment confessions are weighted higher than tutorial accounts, advisor-like content, or formulaic rescue posts.</div>
+      </section>
+      <section class="kpi">
+        <div class="label">Main conclusion</div>
+        <div class="value">Two buckets</div>
+        <div class="note">Some names are real contrarian candidates; others are simply high-quality stocks where late buyers got trapped near highs.</div>
+      </section>
+    </div>
+
+    <section>
+      <div class="summary">
+        <div>
+          <h2>Executive Summary</h2>
+          <ul class="takeaways">
+            <li><b>The most painful bagholder story is not automatically the best dip.</b> LONGi Green Energy has the strongest pain signal, including comments about buying near 70 and still holding near 15, but the industry remains in capacity clearance.</li>
+            <li><b>The cleanest "company still works, capital has not arrived" candidates:</b> East Money, CTG Duty-Free, CATL, and Hygon Information. They have fundamental or industry catalysts without the same crowding as the CPO leaders.</li>
+            <li><b>TFC, Zhongji Innolight, and Eoptolink need separate treatment.</b> XHS shows trapped buyers, but these are strong-trend high-position traps, not bottoming contrarian setups.</li>
+            <li><b>Do not confuse loud pain with a signal.</b> Names like Vanke have intense retail frustration, but the balance sheet and property cycle do not yet provide enough positive feedback.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>How to Read It</h2>
+          <p>Each stock is scored on three dimensions: <b>bagholder density</b>, <b>fundamental / catalyst quality</b>, and <b>price location</b>. A name only enters the contrarian pool when all three are reasonable.</p>
+          <div class="legend">
+            <span class="pill good">A: track for pullback buys</span>
+            <span class="pill warn">B: wait for confirmation</span>
+            <span class="pill bad">C/D: pain is not enough</span>
+          </div>
+          <p class="footnote">This is sentiment and fundamental cross-research, not investment advice. Xiaohongshu results vary with login state, recommendation order, and search keywords.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid cols-2">
+      <section class="chart-box">
+        <h2>Bagholder Density by Stock</h2>
+        <div id="barChart"></div>
+        <p class="footnote">Bagholder density is a sample-based subjective score, using ticker mentions, loss context, comment pain, interaction level, retail-account traits, and recency.</p>
+      </section>
+      <section class="chart-box">
+        <h2>Contrarian Map</h2>
+        <div id="scatterChart"></div>
+        <p class="footnote">Further right means stronger trapped-buyer emotion. Higher means stronger fundamental / catalyst support. Larger bubbles indicate more price-location elasticity.</p>
+      </section>
+    </div>
+
+    <section>
+      <h2>Contrarian Candidate Ranking</h2>
+      <div class="table-wrap">
+        <table id="rankTable">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Stock</th>
+              <th>Rating</th>
+              <th>Bagholder Density</th>
+              <th>Price Location</th>
+              <th>Q1 Quality</th>
+              <th>Condition to Watch</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Stock Notes</h2>
+      <div class="cards-grid" id="stockCards"></div>
+    </section>
+
+    <section>
+      <h2>Sample Evidence and Filters</h2>
+      <p><b>Retail filter:</b> Posts and comments that look like daily personal accounts receive higher weight. Finance tutorials, traffic funnels, and formulaic rescue narratives are used only for keyword discovery.</p>
+      <p><b>Strong signals observed:</b> One XHS detail page had many comments about doing T trades, cutting losses, averaging down, and being deeply trapped. Some comments explicitly referenced LONGi Green Energy falling from high levels. Search results also showed posts about getting trapped after chasing TFC.</p>
+      <ul class="source-list">
+        <li>XHS detail page: <a href="https://www.xiaohongshu.com/explore/6a13fc0b000000000803ec1c?xsec_token=ABc70txFZOp8Py5Nw4Tqx_eM_c_Z4wUuy8vvOaI-prhQE=&xsec_source=">stock bagholder / momo</a></li>
+        <li>XHS search result: <a href="https://www.xiaohongshu.com/search_result/6937b555000000001e02c9aa?xsec_token=AB1YJ3RJbxZbatKPG9XorDnEDhMKYmKjUWYphMct-CMGM=&xsec_source=">TFC chase-trap reflection</a></li>
+        <li>XHS search result: <a href="https://www.xiaohongshu.com/search_result/698495b70000000028023d6c?xsec_token=ABkSXQGqPyyaATxXzgCCv4TV91J6Vuz8Sd5C_RxfNGD0s=&xsec_source=">deeply trapped / loss fatigue</a></li>
+        <li>Market and financial data: Sohu historical market data and Eastmoney financial analysis APIs; Q1 2026 reporting period, market data through 2026-05-29.</li>
+      </ul>
+      <p class="footnote">XHS link tokens may expire. If a link fails, search the title in XHS to verify the source context.</p>
+    </section>
+  </div>
+
+  <script>
+    const stocks = [
+      {
+        rank: 1, name: "East Money", code: "300059", rating: "A-", trap: 61, quality: 82, reverse: 82,
+        close: "19.16", ret20: "-4.96%", ret60: "-12.71%", draw60: "-14.20%",
+        revenue: "RMB 5.03B", revYoY: "+44.34%", profit: "RMB 3.74B", npYoY: "+37.67%",
+        tag: "Brokerage / wealth-management beta",
+        evidence: "XHS comments around being trapped, losing heavily, averaging down, and waiting to break even were strongly tied to brokerage beta. This name is not the loudest pain trade, but it better fits the 'capital has not arrived yet' contrarian definition.",
+        action: "Watch turnover and broad risk appetite. If the market expands volume and price stops breaking the 18.8-19.0 area, the contrarian setup improves.",
+        risk: "Market beta fades; margin financing or fund sales disappoint."
+      },
+      {
+        rank: 2, name: "CTG Duty-Free", code: "601888", rating: "B+", trap: 68, quality: 73, reverse: 76,
+        close: "59.58", ret20: "-7.71%", ret60: "-23.71%", draw60: "-24.15%",
+        revenue: "RMB 16.91B", revYoY: "+0.96%", profit: "RMB 2.35B", npYoY: "+21.18%",
+        tag: "Consumption / duty-free recovery",
+        evidence: "Old blue-chip and consumption-heavy names show clear trapped-holder emotion. CTG Duty-Free fits the bucket of 'fallen for long enough, but earnings still exist.'",
+        action: "Do not chase the first high-volume rebound on May 29. Wait for a pullback that holds the low and for the consumption style to persist.",
+        risk: "Passenger flow and ticket size recover slowly; consumption style rotation lasts only one day."
+      },
+      {
+        rank: 3, name: "CATL", code: "300750", rating: "B+", trap: 52, quality: 88, reverse: 74,
+        close: "424.00", ret20: "-0.86%", ret60: "+24.63%", draw60: "-9.55%",
+        revenue: "RMB 129.13B", revYoY: "+52.45%", profit: "RMB 20.74B", npYoY: "+48.52%",
+        tag: "Batteries / energy storage / sodium-ion",
+        evidence: "Long-term bagholder emotion remains in the EV chain, but CATL fundamentals are much stronger than most new-energy peers.",
+        action: "Better suited for a medium-term watchlist than a deep-value dip buy. Watch support in the 400-420 range and energy-storage / new-battery catalysts.",
+        risk: "Battery price war, overseas policy pressure, and a lower valuation center."
+      },
+      {
+        rank: 4, name: "Hygon Information", code: "688041", rating: "B", trap: 42, quality: 82, reverse: 72,
+        close: "293.90", ret20: "+1.70%", ret60: "+13.50%", draw60: "-18.09%",
+        revenue: "RMB 4.03B", revYoY: "+68.06%", profit: "RMB 687M", npYoY: "+35.82%",
+        tag: "Domestic compute / CPU",
+        evidence: "Direct XHS evidence is lighter, but pain after AI and semiconductor chasing is spreading. This belongs in a 'tech pullback contrarian' pool.",
+        action: "Wait for AI hardware money to rotate from crowded CPO leaders to domestic compute, or for a quiet base after the 60-day drawdown.",
+        risk: "High valuation and slower order validation."
+      },
+      {
+        rank: 5, name: "iFLYTEK", code: "002230", rating: "B-", trap: 59, quality: 54, reverse: 60,
+        close: "47.90", ret20: "-2.58%", ret60: "-11.82%", draw60: "-12.61%",
+        revenue: "RMB 5.27B", revYoY: "+13.23%", profit: "-RMB 170M", npYoY: "+12.17%",
+        tag: "AI applications / education",
+        evidence: "Retail holders still have high expectations for AI application stocks and often average down after losses. Catalysts exist, but financial delivery is weaker than in hardware.",
+        action: "Only consider right-side confirmation after product revenue or orders validate. XHS pain alone is not enough.",
+        risk: "Weak recurring quality and slower commercialization."
+      },
+      {
+        rank: 6, name: "BYD", code: "002594", rating: "B-", trap: 55, quality: 60, reverse: 58,
+        close: "96.18", ret20: "-5.22%", ret60: "-0.63%", draw60: "-13.99%",
+        revenue: "RMB 150.23B", revYoY: "-11.82%", profit: "RMB 4.09B", npYoY: "-55.38%",
+        tag: "EVs / overseas expansion",
+        evidence: "XHS mixes investor and car-owner narratives, and negative emotion is not low. Q1 profit pressure reduces signal quality.",
+        action: "Watch price-war relief, overseas data, and a margin inflection. Before earnings repair, keep it as a low-weight watch.",
+        risk: "Price war continues to erode profit."
+      },
+      {
+        rank: 7, name: "Seres", code: "601127", rating: "C+", trap: 50, quality: 56, reverse: 55,
+        close: "81.46", ret20: "-8.42%", ret60: "-23.29%", draw60: "-23.80%",
+        revenue: "RMB 25.75B", revYoY: "+34.46%", profit: "RMB 754M", npYoY: "+0.89%",
+        tag: "Huawei auto chain",
+        evidence: "Seres naturally appears in new-energy bagholder emotion, but it is more event and product-cycle driven than a pure financial contrarian case.",
+        action: "Watch AITO orders, margins, and Huawei auto cadence. Without event catalysts, a deep drop can keep grinding.",
+        risk: "Weak non-recurring-adjusted growth and product-cycle volatility."
+      },
+      {
+        rank: 8, name: "LONGi Green Energy", code: "601012", rating: "C", trap: 92, quality: 38, reverse: 42,
+        close: "13.89", ret20: "-18.05%", ret60: "-23.34%", draw60: "-29.13%",
+        revenue: "RMB 11.19B", revYoY: "-18.03%", profit: "-RMB 1.92B", npYoY: "-34.20%",
+        tag: "Solar capacity clearance",
+        evidence: "One of the strongest retail-pain signals: comments mention LONGi bought near 70 and now around 15.",
+        action: "Do not treat pain as a bottom yet. Wait for industry pricing to stabilize, gross margin to turn positive, and volume to expand.",
+        risk: "Slow capacity clearance, larger losses, and repeated new lows."
+      },
+      {
+        rank: 9, name: "TFC", code: "300394", rating: "C", trap: 72, quality: 86, reverse: 40,
+        close: "455.20", ret20: "+46.93%", ret60: "+30.06%", draw60: "-7.55%",
+        revenue: "RMB 1.33B", revYoY: "+40.82%", profit: "RMB 492M", npYoY: "+45.79%",
+        tag: "CPO high-position trend",
+        evidence: "Search results showed posts about being trapped after chasing TFC. Retail buyers are starting to get stuck in a strong stock.",
+        action: "Fundamentals are good, but this is not a bottoming contrarian case. Wait for a 20-30% pullback or a long sideways reset.",
+        risk: "Crowded trading; if AI hardware cools, valuation gets hit first."
+      },
+      {
+        rank: 10, name: "Vanke A", code: "000002", rating: "D", trap: 64, quality: 25, reverse: 25,
+        close: "3.55", ret20: "-5.33%", ret60: "-25.26%", draw60: "-25.73%",
+        revenue: "RMB 28.93B", revYoY: "-23.86%", profit: "-RMB 5.95B", npYoY: "+4.71%",
+        tag: "Property stress",
+        evidence: "Old heavyweight and property-chain pain is strong, but pain by itself does not create a contrarian signal.",
+        action: "Do not include in the dip-buy pool unless the balance sheet and property policy delivery visibly improve.",
+        risk: "Cash flow, asset impairment, and property demand remain under pressure."
+      }
+    ];
+
+    function ratingClass(rating) {
+      if (rating.startsWith("A")) return "good";
+      if (rating.startsWith("B")) return "warn";
+      return "bad";
+    }
+
+    function drawBarChart() {
+      const data = [...stocks].sort((a, b) => b.trap - a.trap);
+      const w = 720, row = 28, left = 132, right = 42, top = 28, h = top + data.length * row + 38;
+      const bars = data.map(d => {
+        const y = top + (data.indexOf(d)) * row;
+        const bw = (w - left - right) * d.trap / 100;
+        const color = d.trap >= 70 ? "var(--red)" : d.trap >= 55 ? "var(--amber)" : "var(--blue)";
+        return `
+          <text x="0" y="${y + 17}" font-size="12" fill="#344054">${d.name}</text>
+          <rect x="${left}" y="${y + 5}" width="${w-left-right}" height="14" rx="3" fill="#edf1f7"></rect>
+          <rect x="${left}" y="${y + 5}" width="${bw.toFixed(1)}" height="14" rx="3" fill="${color}"></rect>
+          <text x="${left + bw + 8}" y="${y + 17}" font-size="12" fill="#344054">${d.trap}</text>
+        `;
+      }).join("");
+      document.getElementById("barChart").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Bagholder density bar chart">
+          <text x="${left}" y="14" font-size="12" fill="#667085">Bagholder density score</text>
+          ${bars}
+          <line x1="${left}" y1="${h-24}" x2="${w-right}" y2="${h-24}" stroke="#d8dee8"></line>
+          <text x="${left}" y="${h-6}" font-size="11" fill="#667085">0</text>
+          <text x="${w-right-18}" y="${h-6}" font-size="11" fill="#667085">100</text>
+        </svg>
+      `;
+    }
+
+    function drawScatterChart() {
+      const w = 720, h = 390, pad = 48;
+      const plotW = w - pad * 2, plotH = h - pad * 2;
+      const points = stocks.map(d => {
+        const x = pad + plotW * d.trap / 100;
+        const y = h - pad - plotH * d.quality / 100;
+        const radius = 7 + Math.min(17, Math.abs(parseFloat(d.draw60)) / 2.1);
+        const color = d.reverse >= 72 ? "var(--green)" : d.reverse >= 55 ? "var(--amber)" : "var(--red)";
+        return `
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${radius.toFixed(1)}" fill="${color}" opacity=".78"></circle>
+          <text x="${(x + radius + 4).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="11" fill="#1f2937">${d.name}</text>
+        `;
+      }).join("");
+      document.getElementById("scatterChart").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Contrarian scatter chart">
+          <rect x="${pad}" y="${pad}" width="${plotW}" height="${plotH}" fill="#fbfcfe" stroke="#d8dee8"></rect>
+          <line x1="${pad + plotW * .55}" y1="${pad}" x2="${pad + plotW * .55}" y2="${h-pad}" stroke="#d8dee8" stroke-dasharray="4 4"></line>
+          <line x1="${pad}" y1="${h - pad - plotH * .60}" x2="${w-pad}" y2="${h - pad - plotH * .60}" stroke="#d8dee8" stroke-dasharray="4 4"></line>
+          <text x="${pad}" y="24" font-size="12" fill="#667085">Fundamental / catalyst quality</text>
+          <text x="${w-pad-118}" y="${h-12}" font-size="12" fill="#667085">Bagholder density</text>
+          <text x="${pad + 10}" y="${pad + 18}" font-size="11" fill="#667085">Quality, not cheap</text>
+          <text x="${pad + plotW * .58}" y="${pad + 18}" font-size="11" fill="#667085">Ideal contrarian zone</text>
+          <text x="${pad + 8}" y="${h - pad - 10}" font-size="11" fill="#667085">Weak emotion</text>
+          <text x="${pad + plotW * .58}" y="${h - pad - 10}" font-size="11" fill="#667085">Painful, needs filtering</text>
+          ${points}
+        </svg>
+      `;
+    }
+
+    function renderTable() {
+      document.querySelector("#rankTable tbody").innerHTML = stocks.map(s => `
+        <tr>
+          <td class="rank">${s.rank}</td>
+          <td><b>${s.name}</b><span class="code">${s.code}</span><br><span class="small">${s.tag}</span></td>
+          <td><span class="pill ${ratingClass(s.rating)}">${s.rating}</span><br><span class="small">Contrarian score ${s.reverse}</span></td>
+          <td>${s.trap}</td>
+          <td>20D ${s.ret20}<br>60D ${s.ret60}<br><span class="small">From 60D high ${s.draw60}</span></td>
+          <td>Revenue ${s.revenue} (${s.revYoY})<br>Net profit ${s.profit} (${s.npYoY})</td>
+          <td>${s.action}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderCards() {
+      document.getElementById("stockCards").innerHTML = stocks.map(s => `
+        <article class="stock-card">
+          <div class="stock-head">
+            <div>
+              <div class="stock-title">${s.name}<span class="code">${s.code}</span></div>
+              <div class="small">${s.tag}</div>
+            </div>
+            <span class="pill ${ratingClass(s.rating)}">${s.rating}</span>
+          </div>
+          <div class="metrics">
+            <div class="metric"><b>${s.trap}</b><span>Bagholder density</span></div>
+            <div class="metric"><b>${s.quality}</b><span>Fundamentals / catalysts</span></div>
+            <div class="metric"><b>${s.reverse}</b><span>Contrarian utility</span></div>
+          </div>
+          <p><b>Price:</b> close ${s.close}, 20D ${s.ret20}, 60D ${s.ret60}, from 60D high ${s.draw60}.</p>
+          <p><b>Q1:</b> revenue ${s.revenue} (${s.revYoY}), net profit ${s.profit} (${s.npYoY}).</p>
+          <div class="evidence"><b>XHS signal:</b> ${s.evidence}</div>
+          <p><b>Watch condition:</b> ${s.action}</p>
+          <p class="small"><b>Main risk:</b> ${s.risk}</p>
+        </article>
+      `).join("");
+    }
+
+    drawBarChart();
+    drawScatterChart();
+    renderTable();
+    renderCards();
+  </script>
+</body>
+</html>

@@ -5,7 +5,7 @@ node_modules/
 .pnpm-store/
 
 # Vercel local project settings
-.vercel/
+.vercel
 
 # Logs
 *.log

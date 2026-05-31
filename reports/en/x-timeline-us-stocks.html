@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>X Timeline U.S. Stocks & Macro Odds</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --panel: #fff;
+      --ink: #18202a;
+      --muted: #667085;
+      --line: #d9e0e8;
+      --blue: #2d68b2;
+      --red: #c4493f;
+      --amber: #b6761d;
+      --green: #247650;
+      --shadow: 0 8px 24px rgba(24, 35, 54, .08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 44px; }
+    .nav { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 13px; font-weight: 700; }
+    header { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: end; padding: 24px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+    h1 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 42px); line-height: 1.12; letter-spacing: 0; }
+    h2 { margin: 0 0 12px; font-size: 20px; letter-spacing: 0; }
+    h3 { margin: 0 0 8px; font-size: 16px; letter-spacing: 0; }
+    p { margin: 0; line-height: 1.65; }
+    .subtitle { max-width: 780px; color: var(--muted); font-size: 15px; }
+    .stamp { text-align: right; color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .grid { display: grid; gap: 16px; }
+    .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 18px; margin-bottom: 16px; }
+    .kpi { min-height: 132px; display: flex; flex-direction: column; justify-content: space-between; }
+    .kpi .label { color: var(--muted); font-size: 13px; }
+    .kpi .value { font-size: 30px; line-height: 1.1; font-weight: 760; }
+    .kpi .note { color: var(--muted); font-size: 13px; }
+    .chart { min-height: 310px; width: 100%; }
+    svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .label { fill: var(--muted); font-size: 12px; }
+    .pick { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: #fff; min-height: 180px; }
+    .pick-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .pick-head a { font-size: 20px; font-weight: 750; }
+    .pick-head strong { color: var(--green); font-size: 20px; }
+    .pick p { font-size: 13px; color: #344054; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .chips span { border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; font-size: 12px; color: #344054; background: white; }
+    .notes { display: grid; gap: 10px; }
+    .note { border-left: 4px solid var(--blue); padding-left: 12px; color: #344054; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 980px; background: white; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; font-size: 13px; }
+    th { position: sticky; top: 0; background: #f8fafc; font-weight: 700; color: #344054; font-size: 12px; }
+    td.rank { color: var(--muted); font-variant-numeric: tabular-nums; width: 42px; }
+    .bar-mini { width: 96px; height: 6px; border-radius: 999px; background: #edf1f5; margin-top: 6px; overflow: hidden; }
+    .bar-mini span { display: block; height: 100%; background: var(--green); }
+    ul { margin: 0; padding-left: 20px; line-height: 1.7; }
+    .foot { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .muted { color: var(--muted); font-size: 13px; }
+    @media (max-width: 980px) {
+      header, .grid.cols-2, .grid.cols-3, .grid.cols-4 { grid-template-columns: 1fr; }
+      .stamp { text-align: left; }
+      .wrap { padding: 20px 14px 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="nav">
+      <a href="/?lang=en">Back to index</a>
+      <a href="/reports/x-timeline-us-stocks.html">中文版本</a>
+    </div>
+    <header>
+      <div>
+        <h1>X Timeline U.S. Stocks & Macro Odds</h1>
+        <div class="subtitle">Based on the X home feed, following timeline, @aleabitoreddit, @LinQingV, @qinbafrank, and selected full tweet threads. The ranking uses a common fundamental yardstick and is a research navigation tool, not investment advice.</div>
+      </div>
+      <div class="stamp">
+        Sample time: 2026-05-31<br />
+        Raw X captures: 76<br />
+        Financial data: Yahoo Finance
+      </div>
+    </header>
+
+    <div class="grid cols-4">
+      <section class="kpi">
+        <div class="label">X observations</div>
+        <div class="value">76</div>
+        <div class="note">Home, following, and three specified account samples.</div>
+      </section>
+      <section class="kpi">
+        <div class="label">Long threads checked</div>
+        <div class="value">16</div>
+        <div class="note">AI PC, optical interconnect, memory, space, drones, and macro threads.</div>
+      </section>
+      <section class="kpi">
+        <div class="label">U.S. / ADR candidates</div>
+        <div class="value">44</div>
+        <div class="note">Only names explicitly mentioned or directly tied to a theme were included.</div>
+      </section>
+      <section class="kpi">
+        <div class="label">Highest-frequency theme</div>
+        <div class="value">Memory / HBM / LTA</div>
+        <div class="note">AI compute attention is spilling from GPUs into CPUs, optical, and storage.</div>
+      </section>
+    </div>
+
+    <div class="grid cols-2">
+      <section>
+        <h2>What People Discussed</h2>
+        <div id="themeChart" class="chart"></div>
+      </section>
+      <section>
+        <h2>U.S. Ticker Heat</h2>
+        <div id="heatChart" class="chart"></div>
+      </section>
+    </div>
+
+    <div class="grid cols-2">
+      <section>
+        <h2>Odds Ranking Top 24</h2>
+        <div id="rankChart" class="chart"></div>
+      </section>
+      <section>
+        <h2>Growth vs Valuation</h2>
+        <div id="scatterChart" class="chart"></div>
+      </section>
+    </div>
+
+    <div class="grid cols-2">
+      <section>
+        <h2>Top 6 Factor Radar</h2>
+        <div id="radarChart" class="chart"></div>
+      </section>
+      <section>
+        <h2>Macro Thread</h2>
+        <div class="notes">
+          <p class="note">The AI compute conversation is broadening from GPUs to CPUs, AI PCs, optical interconnect, memory LTAs, advanced packaging, and data-center connectivity. The key debate is supply bottlenecks and profit-pool migration.</p>
+          <p class="note">Macro debate centers on U.S.-Iran / Hormuz / oil prices, trade restrictions, industrial policy, and whether oil, inflation, the dollar, and rates are enough to mark a U.S. equity top.</p>
+          <p class="note">Small-cap themes such as space economy and defense drones have strong policy / order catalysts, but many remain high-volatility names with limited earnings validation.</p>
+        </div>
+      </section>
+    </div>
+
+    <section>
+      <h2>Core Observations by Fundamental Odds</h2>
+      <div class="grid cols-4" id="pickCards"></div>
+    </section>
+
+    <section>
+      <h2>Hot but Non-U.S. Main-Listing Names</h2>
+      <ul>
+        <li><strong>SIVE</strong>: Serenity repeatedly discussed this CPO / light-source small cap; not a U.S. main-board listing.</li>
+        <li><strong>RPI</strong>: Raspberry Pi, tied to the European AI hardware demand narrative.</li>
+        <li><strong>SOI / SLOIF</strong>: Soitec / SOI substrate, upstream CPO ecosystem exposure.</li>
+        <li><strong>XFAB</strong>: SiC / GaN foundry and photonics infrastructure, Europe-listed.</li>
+        <li><strong>LPK / IQE</strong>: Glass-core substrate and compound-semiconductor supply chain, non-U.S. main listings.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>U.S. / ADR Ranking Table</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Ticker</th><th>Odds Score</th><th>Risk Band</th><th>Theme</th><th>Market Cap</th><th>EV/Sales</th><th>Revenue Growth</th><th>Operating Margin</th><th>FCF Yield</th><th>Conclusion</th>
+            </tr>
+          </thead>
+          <tbody id="rankTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Method and Sources</h2>
+      <p class="foot">Odds score = growth 24% + profit quality 20% + growth-adjusted valuation 18% + FCF 12% + cash / debt 9% + market-cap asymmetry 7% + timeline heat 5% - risk penalties. Risk penalties include very low operating margin, very low gross margin, extreme EV/Sales, micro-cap risk, and insufficient asymmetry for mega caps. X capture time: 2026-05-31T07:52:46.876Z; financial data time: 2026-05-31T08:01:35.649208+00:00; report generated: 2026-05-31 16:11. Financial fields are from Yahoo Finance / yfinance.</p>
+    </section>
+  </div>
+
+  <script>
+    const data = {
+      themeRows: [
+        {theme: "Memory / HBM / LTA", count: 15},
+        {theme: "AI PC / CPU", count: 13},
+        {theme: "Data-center interconnect / ASIC", count: 13},
+        {theme: "Optical interconnect / CPO", count: 11},
+        {theme: "State capitalism / industrial policy", count: 10},
+        {theme: "China supply chain / semis self-reliance", count: 7},
+        {theme: "Space economy", count: 5},
+        {theme: "U.S.-Iran / Hormuz / oil", count: 5},
+        {theme: "Drones / defense", count: 4},
+        {theme: "AI software / security", count: 4},
+        {theme: "Macro top debate", count: 4}
+      ],
+      heatRows: [
+        {ticker: "NVDA", count: 13}, {ticker: "INTC", count: 10}, {ticker: "AMD", count: 7}, {ticker: "MU", count: 6},
+        {ticker: "MSFT", count: 5}, {ticker: "SNDK", count: 5}, {ticker: "NOK", count: 5}, {ticker: "ARM", count: 4},
+        {ticker: "MRVL", count: 4}, {ticker: "RKLB", count: 4}, {ticker: "LITE", count: 3}, {ticker: "AAOI", count: 2},
+        {ticker: "NVTS", count: 2}, {ticker: "DELL", count: 2}, {ticker: "CRDO", count: 2}, {ticker: "LUNR", count: 2},
+        {ticker: "RDW", count: 2}, {ticker: "ASTS", count: 2}
+      ],
+      rankRows: [
+        {ticker: "SNDK", score: 71.8, risk: "Growth / quality", theme: "NAND / LTA"},
+        {ticker: "CRDO", score: 69.2, risk: "Growth / quality", theme: "Data-center interconnect"},
+        {ticker: "MU", score: 63.0, risk: "Growth / quality", theme: "Memory / HBM / LTA"},
+        {ticker: "ZS", score: 62.7, risk: "Growth validation", theme: "AI security"},
+        {ticker: "NVDA", score: 58.7, risk: "Growth / quality", theme: "AI PC / CPU; CPO ecosystem"},
+        {ticker: "ALAB", score: 56.5, risk: "Speculative", theme: "Data-center connectivity"},
+        {ticker: "MDB", score: 55.5, risk: "Growth validation", theme: "AI data layer"},
+        {ticker: "WDC", score: 54.4, risk: "Growth / quality", theme: "Storage / NAND peer"},
+        {ticker: "LITE", score: 53.5, risk: "Growth / quality", theme: "CPO lasers"},
+        {ticker: "AVAV", score: 51.7, risk: "Growth validation", theme: "Drone policy"},
+        {ticker: "FTNT", score: 50.5, risk: "Growth / quality", theme: "AI security"},
+        {ticker: "DELL", score: 49.0, risk: "Growth / quality", theme: "AI infrastructure integrator"},
+        {ticker: "LUNR", score: 48.1, risk: "Growth validation", theme: "Space economy"},
+        {ticker: "AMD", score: 47.6, risk: "Growth / quality", theme: "AI PC / CPU"},
+        {ticker: "SNOW", score: 46.7, risk: "Growth validation", theme: "AI data cloud"},
+        {ticker: "NOK", score: 45.2, risk: "Value / re-rating", theme: "AI-RAN / optical / edge AI"},
+        {ticker: "BB", score: 44.9, risk: "Growth / quality", theme: "Robotics / embedded security"},
+        {ticker: "KTOS", score: 44.3, risk: "Growth / quality", theme: "Drone policy"},
+        {ticker: "MRVL", score: 44.1, risk: "Growth / quality", theme: "Interconnect / custom silicon"},
+        {ticker: "POET", score: 43.5, risk: "Speculative", theme: "CPO / light-source ecosystem"},
+        {ticker: "HOOD", score: 43.5, risk: "Growth / quality", theme: "Brokerage / crypto / accounts"},
+        {ticker: "AAOI", score: 43.0, risk: "Growth validation", theme: "Optical modules"},
+        {ticker: "NET", score: 42.4, risk: "Growth validation", theme: "AI security"},
+        {ticker: "JBL", score: 42.3, risk: "Growth / quality", theme: "Optical transceiver manufacturing"}
+      ],
+      scatter: [
+        {ticker: "SNDK", theme: "NAND/LTA", growth: 251.0, evSales: 18.8, marketCapB: 251.0, score: 71.8},
+        {ticker: "CRDO", theme: "Datacenter interconnect", growth: 201.5, evSales: 39.6, marketCapB: 43.5, score: 69.2},
+        {ticker: "MU", theme: "Memory/HBM/LTA", growth: 196.3, evSales: 18.8, marketCapB: 1095.0, score: 63.0},
+        {ticker: "ZS", theme: "AI security", growth: 25.4, evSales: 6.6, marketCapB: 22.6, score: 62.7},
+        {ticker: "NVDA", theme: "AI PC/CPU", growth: 85.2, evSales: 20.0, marketCapB: 5114.0, score: 58.7},
+        {ticker: "ALAB", theme: "Datacenter connectivity", growth: 93.4, evSales: 57.5, marketCapB: 58.8, score: 56.5},
+        {ticker: "MDB", theme: "AI data layer", growth: 25.2, evSales: 9.5, marketCapB: 27.0, score: 55.5},
+        {ticker: "WDC", theme: "Storage/NAND peer", growth: 45.5, evSales: 15.4, marketCapB: 183.1, score: 54.4},
+        {ticker: "LITE", theme: "CPO lasers", growth: 90.1, evSales: 24.7, marketCapB: 66.5, score: 53.5},
+        {ticker: "AVAV", theme: "Drone policy", growth: 143.4, evSales: 6.5, marketCapB: 10.5, score: 51.7},
+        {ticker: "DELL", theme: "AI infrastructure", growth: 87.5, evSales: 2.2, marketCapB: 273.4, score: 49.0},
+        {ticker: "LUNR", theme: "Space economy", growth: 198.7, evSales: 24.9, marketCapB: 7.0, score: 48.1},
+        {ticker: "AMD", theme: "AI PC/CPU", growth: 37.8, evSales: 22.2, marketCapB: 841.6, score: 47.6}
+      ],
+      radar: [
+        {ticker: "SNDK", values: [100.0, 78.4, 90.9, 61.4, 54.5, 38.5]},
+        {ticker: "CRDO", values: [100.0, 76.1, 75.0, 43.2, 72.7, 15.4]},
+        {ticker: "MU", values: [100.0, 80.7, 88.6, 40.9, 34.1, 46.2]},
+        {ticker: "ZS", values: [43.2, 67.0, 77.3, 100.0, 88.6, 7.7]},
+        {ticker: "NVDA", values: [68.2, 87.5, 79.5, 63.6, 40.9, 100.0]},
+        {ticker: "ALAB", values: [75.0, 79.5, 43.2, 45.5, 61.4, 7.7]}
+      ],
+      radarAxes: ["Growth", "Profit", "Valuation", "FCF", "Cash", "Heat"]
+    };
+
+    const details = {
+      SNDK: {marketCap: "$251.0B", evSales: "18.8", growth: "251.0%", margin: "70.0%", fcf: "0.9%", conclusion: "Memory LTA / supply-tightness narrative is strongest. Main risk is a cyclical downturn."},
+      CRDO: {marketCap: "$43.5B", evSales: "39.6", growth: "201.5%", margin: "36.8%", fcf: "0.4%", conclusion: "AI data-center connectivity from 1.6T / LPO / NPO toward CPO. Needs order durability validation."},
+      MU: {marketCap: "$1,095.0B", evSales: "18.8", growth: "196.3%", margin: "67.6%", fcf: "0.3%", conclusion: "Memory / HBM / LTA story remains strong, but cycle risk matters."},
+      ZS: {marketCap: "$22.6B", evSales: "6.6", growth: "25.4%", margin: "20.0%", fcf: "4.9%", conclusion: "Security and data-layer software that may benefit from AI infrastructure shifts."},
+      NVDA: {marketCap: "$5,114.0B", evSales: "20.0", growth: "85.2%", margin: "65.6%", fcf: "1.0%", conclusion: "AI PC / CPU and compute ecosystem attention remains high; watch valuation and share shifts."},
+      ALAB: {marketCap: "$58.8B", evSales: "57.5", growth: "93.4%", margin: "42.0%", fcf: "0.4%", conclusion: "Connectivity growth is strong but valuation requires continued order confirmation."},
+      MDB: {marketCap: "$27.0B", evSales: "9.5", growth: "25.2%", margin: "12.7%", fcf: "1.9%", conclusion: "AI data-layer beneficiary; market is re-rating software exposure."},
+      WDC: {marketCap: "$183.1B", evSales: "15.4", growth: "45.5%", margin: "37.0%", fcf: "1.2%", conclusion: "Storage / NAND peer with strong pricing narrative; cycle risk remains."},
+      LITE: {marketCap: "$66.5B", evSales: "24.7", growth: "90.1%", margin: "20.0%", fcf: "0.2%", conclusion: "CPO laser exposure; needs supply-chain and order validation."}
+    };
+
+    const pickNotes = {
+      SNDK: "Memory LTA / supply-tightness narrative is strongest; revenue growth 251.0%, operating margin 70.0%, EV/Sales 18.8.",
+      CRDO: "AI data-center connectivity name; investors are watching 1.6T / LPO / NPO to CPO order conversion.",
+      MU: "Memory / HBM / LTA leader with strong growth and profitability, but still exposed to the memory cycle.",
+      ZS: "Security software has real FCF support and may benefit from AI-driven data and security demand.",
+      NVDA: "Still the most visible AI compute name; valuation and share assumptions matter after the re-rating.",
+      ALAB: "High-growth connectivity exposure with elevated valuation; order continuity is the key test.",
+      MDB: "AI data-layer exposure with positive software re-rating potential.",
+      WDC: "NAND peer with storage pricing leverage and cycle risk."
+    };
+
+    const colors = ['#2f66d0', '#16845b', '#b86e00', '#c53a50', '#177c95', '#7256c8', '#475467', '#0f766e'];
+    const svgns = 'http://www.w3.org/2000/svg';
+    function el(name, attrs = {}, text = '') {
+      const node = document.createElementNS(svgns, name);
+      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+      if (text) node.textContent = text;
+      return node;
+    }
+    function clear(container) { container.textContent = ''; }
+    function barChart(id, rows, labelKey, valueKey, opts = {}) {
+      const container = document.getElementById(id); clear(container);
+      const width = container.clientWidth || 580, rowH = opts.rowH || 26, left = opts.left || 150, right = 42, top = 16;
+      const height = Math.max(280, top + rows.length * rowH + 18);
+      const svg = el('svg', {viewBox:`0 0 ${width} ${height}`, role:'img'});
+      const max = Math.max(...rows.map(r => r[valueKey]), 1);
+      rows.forEach((r, i) => {
+        const y = top + i * rowH;
+        const w = (width - left - right) * r[valueKey] / max;
+        svg.appendChild(el('text', {x: 0, y: y + 16, class:'label'}, String(r[labelKey]).slice(0, 30)));
+        svg.appendChild(el('rect', {x: left, y: y + 4, width: Math.max(2, w), height: 14, rx: 4, fill: colors[i % colors.length]}));
+        svg.appendChild(el('text', {x: left + w + 8, y: y + 16, class:'label'}, String(r[valueKey])));
+      });
+      container.appendChild(svg);
+    }
+    function scatterChart(id, rows) {
+      const container = document.getElementById(id); clear(container);
+      const width = container.clientWidth || 580, height = 330, m = {l:58, r:18, t:20, b:44};
+      const svg = el('svg', {viewBox:`0 0 ${width} ${height}`, role:'img'});
+      const xMax = Math.max(60, ...rows.map(r => r.growth));
+      const yMax = Math.max(30, ...rows.map(r => r.evSales));
+      const x = v => m.l + (width - m.l - m.r) * Math.max(0, Math.min(v, xMax)) / xMax;
+      const y = v => height - m.b - (height - m.t - m.b) * Math.max(0, Math.min(v, yMax)) / yMax;
+      for (let i = 0; i <= 4; i++) {
+        const yy = m.t + i * (height - m.t - m.b) / 4;
+        svg.appendChild(el('line', {x1:m.l, x2:width-m.r, y1:yy, y2:yy, stroke:'#e5eaf0'}));
+      }
+      svg.appendChild(el('line', {x1:m.l, x2:width-m.r, y1:height-m.b, y2:height-m.b, stroke:'#98a2b3'}));
+      svg.appendChild(el('line', {x1:m.l, x2:m.l, y1:m.t, y2:height-m.b, stroke:'#98a2b3'}));
+      svg.appendChild(el('text', {x:width/2-58, y:height-10, class:'label'}, 'Revenue growth %'));
+      svg.appendChild(el('text', {x:8, y:16, class:'label'}, 'EV/Sales'));
+      rows.forEach((r, i) => {
+        const radius = Math.max(4, Math.min(15, Math.sqrt(r.marketCapB) / 3));
+        svg.appendChild(el('circle', {cx:x(r.growth), cy:y(r.evSales), r:radius, fill:colors[i % colors.length], opacity:0.72}));
+        svg.appendChild(el('text', {x:x(r.growth)+radius+3, y:y(r.evSales)+4, class:'label'}, r.ticker));
+      });
+      container.appendChild(svg);
+    }
+    function radarChart(id, rows, axes) {
+      const container = document.getElementById(id); clear(container);
+      const width = container.clientWidth || 580, height = 330, cx = width / 2, cy = 166, radius = 112;
+      const svg = el('svg', {viewBox:`0 0 ${width} ${height}`, role:'img'});
+      for (let ring = 1; ring <= 4; ring++) {
+        const pts = axes.map((_, i) => {
+          const a = -Math.PI / 2 + i * 2 * Math.PI / axes.length;
+          const rr = radius * ring / 4;
+          return `${cx + Math.cos(a) * rr},${cy + Math.sin(a) * rr}`;
+        }).join(' ');
+        svg.appendChild(el('polygon', {points:pts, fill:'none', stroke:'#e5eaf0'}));
+      }
+      axes.forEach((axis, i) => {
+        const a = -Math.PI / 2 + i * 2 * Math.PI / axes.length;
+        svg.appendChild(el('line', {x1:cx, y1:cy, x2:cx+Math.cos(a)*radius, y2:cy+Math.sin(a)*radius, stroke:'#e5eaf0'}));
+        svg.appendChild(el('text', {x:cx+Math.cos(a)*(radius+22)-22, y:cy+Math.sin(a)*(radius+22)+4, class:'label'}, axis));
+      });
+      rows.forEach((r, idx) => {
+        const pts = r.values.map((v, i) => {
+          const a = -Math.PI / 2 + i * 2 * Math.PI / axes.length;
+          const rr = radius * Math.max(0, Math.min(100, v)) / 100;
+          return `${cx + Math.cos(a) * rr},${cy + Math.sin(a) * rr}`;
+        }).join(' ');
+        svg.appendChild(el('polygon', {points:pts, fill:colors[idx % colors.length], opacity:0.13, stroke:colors[idx % colors.length], 'stroke-width':2}));
+        svg.appendChild(el('text', {x:18, y:24 + idx*18, fill:colors[idx % colors.length], 'font-size':12}, r.ticker));
+      });
+      container.appendChild(svg);
+    }
+    function renderCards() {
+      document.getElementById('pickCards').innerHTML = data.rankRows.slice(0, 8).map(row => {
+        const note = pickNotes[row.ticker] || `${row.theme}; odds score ${row.score}.`;
+        return `
+          <article class="pick">
+            <div class="pick-head"><a href="https://finance.yahoo.com/quote/${row.ticker}" target="_blank" rel="noreferrer">${row.ticker}</a><strong>${row.score.toFixed(1)}</strong></div>
+            <p>${note}</p>
+            <div class="chips"><span>${row.theme}</span><span>${row.risk}</span></div>
+          </article>
+        `;
+      }).join('');
+    }
+    function renderTable() {
+      document.getElementById('rankTable').innerHTML = data.rankRows.map((row, index) => {
+        const detail = details[row.ticker] || {marketCap: "n/a", evSales: "n/a", growth: "n/a", margin: "n/a", fcf: "n/a", conclusion: `${row.theme}; odds score ${row.score}.`};
+        return `
+          <tr>
+            <td class="rank">${index + 1}</td>
+            <td><a href="https://finance.yahoo.com/quote/${row.ticker}" target="_blank" rel="noreferrer"><strong>${row.ticker}</strong></a></td>
+            <td>${row.score.toFixed(1)}<div class="bar-mini"><span style="width:${row.score}%"></span></div></td>
+            <td>${row.risk}</td>
+            <td>${row.theme}</td>
+            <td>${detail.marketCap}</td>
+            <td>${detail.evSales}</td>
+            <td>${detail.growth}</td>
+            <td>${detail.margin}</td>
+            <td>${detail.fcf}</td>
+            <td>${detail.conclusion}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+    function render() {
+      barChart('themeChart', data.themeRows, 'theme', 'count', {left: 210, rowH: 25});
+      barChart('heatChart', data.heatRows, 'ticker', 'count', {left: 58, rowH: 24});
+      barChart('rankChart', data.rankRows, 'ticker', 'score', {left: 58, rowH: 22});
+      scatterChart('scatterChart', data.scatter);
+      radarChart('radarChart', data.radar, data.radarAxes);
+      renderCards();
+      renderTable();
+    }
+    window.addEventListener('resize', render);
+    render();
+  </script>
+</body>
+</html>

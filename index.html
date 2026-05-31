@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>小红书股票情绪研报</title>
+  <title>XHS Stock Sentiment Reports</title>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -25,6 +25,34 @@
     }
     .wrap { max-width: 1040px; margin: 0 auto; padding: 36px 22px 48px; }
     header { padding: 22px 0 24px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .brand { color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .lang-switch {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+    .lang-switch button {
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+      line-height: 1;
+      padding: 8px 10px;
+    }
+    .lang-switch button[aria-pressed="true"] { background: var(--blue); color: #fff; }
     h1 { margin: 0 0 10px; font-size: clamp(30px, 5vw, 48px); line-height: 1.1; letter-spacing: 0; }
     .lead { max-width: 780px; color: var(--muted); }
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -72,56 +100,164 @@
     @media (max-width: 760px) {
       .grid { grid-template-columns: 1fr; }
       .wrap { padding: 24px 14px 36px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
     }
   </style>
 </head>
 <body>
   <main class="wrap">
     <header>
-      <h1>小红书股票情绪研报</h1>
-      <div class="lead">三份静态 HTML 研报：一份看“被套反指”，一份看“挣钱效应拥挤度”，一份看 X 时间线里的美股与宏观主线。数据采样与行情口径写在各报告内。</div>
+      <div class="topbar">
+        <div class="brand" data-i18n="brand">XHS Stock Notes</div>
+        <nav class="lang-switch" aria-label="Language">
+          <button type="button" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+        </nav>
+      </div>
+      <h1 data-i18n="title">XHS Stock Sentiment Reports</h1>
+      <div class="lead" data-i18n="lead">Three static HTML research notes: one tracks retail bagholder pain as a contrarian signal, one measures crowded profit-effect narratives, and one maps U.S. stock and macro odds from X timelines. Sampling and market data notes are included in each report.</div>
     </header>
 
     <div class="grid">
-      <a class="card" href="/reports/reverse-indicator.html">
-        <div class="eyebrow">Report 01</div>
-        <h2>被套反指报告</h2>
-        <p>从“小红书散户被套/亏麻/补仓/回本”样本里找反向观察池：公司基本面不错、催化仍在、但资金尚未到位的标的。</p>
-        <span class="pill red">被套密度</span>
-        <span class="pill green">反指可用性</span>
-        <span class="pill blue">基本面核验</span>
-        <div class="open">打开报告</div>
+      <a class="card" data-report="reverse" href="/reports/en/reverse-indicator.html">
+        <div class="eyebrow" data-i18n="report1Eyebrow">Report 01</div>
+        <h2 data-i18n="report1Title">Retail Bagholder Contrarian Signal</h2>
+        <p data-i18n="report1Text">Turns XHS posts about being trapped, cutting losses, averaging down, and waiting to break even into a watchlist whose fundamentals, catalysts, and price location can be checked.</p>
+        <span class="pill red" data-i18n="report1Pill1">Bagholder density</span>
+        <span class="pill green" data-i18n="report1Pill2">Contrarian utility</span>
+        <span class="pill blue" data-i18n="report1Pill3">Fundamental check</span>
+        <div class="open" data-i18n="open">Open report</div>
       </a>
 
-      <a class="card" href="/reports/earning-crowding.html">
-        <div class="eyebrow">Report 02</div>
-        <h2>挣钱效应拥挤度报告</h2>
-        <p>从“赚麻了/挣麻了/收益/盈利/翻倍”样本里识别赚钱效应最集中的标的，以及短线接盘风险。</p>
-        <span class="pill green">挣钱效应</span>
-        <span class="pill red">接盘风险</span>
-        <span class="pill blue">趋势质量</span>
-        <div class="open">打开报告</div>
+      <a class="card" data-report="earning" href="/reports/en/earning-crowding.html">
+        <div class="eyebrow" data-i18n="report2Eyebrow">Report 02</div>
+        <h2 data-i18n="report2Title">Profit Effect Crowding Report</h2>
+        <p data-i18n="report2Text">Reads XHS posts about outsized profits, returns, and doubles to identify where retail profit stories are most concentrated and where near-term chase risk is rising.</p>
+        <span class="pill green" data-i18n="report2Pill1">Profit effect</span>
+        <span class="pill red" data-i18n="report2Pill2">Chase risk</span>
+        <span class="pill blue" data-i18n="report2Pill3">Trend quality</span>
+        <div class="open" data-i18n="open">Open report</div>
       </a>
 
-      <a class="card" href="/reports/x-timeline-us-stocks.html">
-        <div class="eyebrow">Report 03</div>
-        <h2>X 时间线美股与宏观赔率报告</h2>
-        <p>从 X 首页、关注流和重点博主内容里识别美股主线、宏观议题和高频标的，再用基本面指标做相对赔率排序。</p>
-        <span class="pill blue">美股热度</span>
-        <span class="pill green">基本面赔率</span>
-        <span class="pill red">宏观风险</span>
-        <div class="open">打开报告</div>
+      <a class="card" data-report="xTimeline" href="/reports/en/x-timeline-us-stocks.html">
+        <div class="eyebrow" data-i18n="report3Eyebrow">Report 03</div>
+        <h2 data-i18n="report3Title">X Timeline U.S. Stocks & Macro Odds</h2>
+        <p data-i18n="report3Text">Maps U.S. equity themes, macro debates, and high-frequency tickers from X home, following timelines, and selected accounts, then ranks relative odds with fundamental metrics.</p>
+        <span class="pill blue" data-i18n="report3Pill1">U.S. stock heat</span>
+        <span class="pill green" data-i18n="report3Pill2">Fundamental odds</span>
+        <span class="pill red" data-i18n="report3Pill3">Macro risk</span>
+        <div class="open" data-i18n="open">Open report</div>
       </a>
     </div>
 
     <section class="meta">
-      <strong>托管说明</strong>
+      <strong data-i18n="metaTitle">Hosting Notes</strong>
       <ul>
-        <li>这是纯静态站点，不需要构建命令。</li>
-        <li>Vercel 导入 GitHub 仓库时选择 Other / Static，Output Directory 留空或使用根目录。</li>
-        <li>报告不是投资建议，只是公开内容样本和行情财报数据的交叉分析。</li>
+        <li data-i18n="meta1">This is a pure static site and does not need a build command.</li>
+        <li data-i18n="meta2">When importing the GitHub repository into Vercel, use Other / Static and leave Output Directory empty or set it to the root.</li>
+        <li data-i18n="meta3">The reports are not investment advice; they are cross-checks between public content samples and market / financial data.</li>
       </ul>
     </section>
   </main>
+  <script>
+    const copy = {
+      en: {
+        brand: "XHS Stock Notes",
+        title: "XHS Stock Sentiment Reports",
+        lead: "Three static HTML research notes: one tracks retail bagholder pain as a contrarian signal, one measures crowded profit-effect narratives, and one maps U.S. stock and macro odds from X timelines. Sampling and market data notes are included in each report.",
+        report1Eyebrow: "Report 01",
+        report1Title: "Retail Bagholder Contrarian Signal",
+        report1Text: "Turns XHS posts about being trapped, cutting losses, averaging down, and waiting to break even into a watchlist whose fundamentals, catalysts, and price location can be checked.",
+        report1Pill1: "Bagholder density",
+        report1Pill2: "Contrarian utility",
+        report1Pill3: "Fundamental check",
+        report2Eyebrow: "Report 02",
+        report2Title: "Profit Effect Crowding Report",
+        report2Text: "Reads XHS posts about outsized profits, returns, and doubles to identify where retail profit stories are most concentrated and where near-term chase risk is rising.",
+        report2Pill1: "Profit effect",
+        report2Pill2: "Chase risk",
+        report2Pill3: "Trend quality",
+        report3Eyebrow: "Report 03",
+        report3Title: "X Timeline U.S. Stocks & Macro Odds",
+        report3Text: "Maps U.S. equity themes, macro debates, and high-frequency tickers from X home, following timelines, and selected accounts, then ranks relative odds with fundamental metrics.",
+        report3Pill1: "U.S. stock heat",
+        report3Pill2: "Fundamental odds",
+        report3Pill3: "Macro risk",
+        open: "Open report",
+        metaTitle: "Hosting Notes",
+        meta1: "This is a pure static site and does not need a build command.",
+        meta2: "When importing the GitHub repository into Vercel, use Other / Static and leave Output Directory empty or set it to the root.",
+        meta3: "The reports are not investment advice; they are cross-checks between public content samples and market / financial data."
+      },
+      zh: {
+        brand: "小红书股票笔记",
+        title: "小红书股票情绪研报",
+        lead: "三份静态 HTML 研报：一份看“被套反指”，一份看“挣钱效应拥挤度”，一份看 X 时间线里的美股与宏观主线。数据采样与行情口径写在各报告内。",
+        report1Eyebrow: "Report 01",
+        report1Title: "被套反指报告",
+        report1Text: "从“小红书散户被套/亏麻/补仓/回本”样本里找反向观察池：公司基本面不错、催化仍在、但资金尚未到位的标的。",
+        report1Pill1: "被套密度",
+        report1Pill2: "反指可用性",
+        report1Pill3: "基本面核验",
+        report2Eyebrow: "Report 02",
+        report2Title: "挣钱效应拥挤度报告",
+        report2Text: "从“赚麻了/挣麻了/收益/盈利/翻倍”样本里识别赚钱效应最集中的标的，以及短线接盘风险。",
+        report2Pill1: "挣钱效应",
+        report2Pill2: "接盘风险",
+        report2Pill3: "趋势质量",
+        report3Eyebrow: "Report 03",
+        report3Title: "X 时间线美股与宏观赔率报告",
+        report3Text: "从 X 首页、关注流和重点博主内容里识别美股主线、宏观议题和高频标的，再用基本面指标做相对赔率排序。",
+        report3Pill1: "美股热度",
+        report3Pill2: "基本面赔率",
+        report3Pill3: "宏观风险",
+        open: "打开报告",
+        metaTitle: "托管说明",
+        meta1: "这是纯静态站点，不需要构建命令。",
+        meta2: "Vercel 导入 GitHub 仓库时选择 Other / Static，Output Directory 留空或使用根目录。",
+        meta3: "报告不是投资建议，只是公开内容样本和行情财报数据的交叉分析。"
+      }
+    };
+
+    const reportLinks = {
+      en: {
+        reverse: "/reports/en/reverse-indicator.html",
+        earning: "/reports/en/earning-crowding.html",
+        xTimeline: "/reports/en/x-timeline-us-stocks.html"
+      },
+      zh: {
+        reverse: "/reports/reverse-indicator.html",
+        earning: "/reports/earning-crowding.html",
+        xTimeline: "/reports/x-timeline-us-stocks.html"
+      }
+    };
+
+    function setLanguage(lang, updateUrl = false) {
+      const active = lang === "zh" ? "zh" : "en";
+      document.documentElement.lang = active === "zh" ? "zh-CN" : "en";
+      document.title = copy[active].title;
+      document.querySelectorAll("[data-i18n]").forEach(node => {
+        node.textContent = copy[active][node.dataset.i18n];
+      });
+      document.querySelectorAll("[data-report]").forEach(node => {
+        node.href = reportLinks[active][node.dataset.report];
+      });
+      document.querySelectorAll("[data-lang]").forEach(button => {
+        button.setAttribute("aria-pressed", button.dataset.lang === active ? "true" : "false");
+      });
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("lang", active);
+        window.history.replaceState({}, "", url);
+      }
+    }
+
+    document.querySelectorAll("[data-lang]").forEach(button => {
+      button.addEventListener("click", () => setLanguage(button.dataset.lang, true));
+    });
+
+    const initialLang = new URLSearchParams(window.location.search).get("lang") === "zh" ? "zh" : "en";
+    setLanguage(initialLang);
+  </script>
 </body>
 </html>

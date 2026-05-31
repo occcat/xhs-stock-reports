@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>XHS Profit Effect Crowding Report</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --panel: #ffffff;
+      --ink: #18202a;
+      --muted: #667085;
+      --line: #d8dee8;
+      --red: #c4493f;
+      --amber: #b6761d;
+      --green: #247650;
+      --blue: #2d68b2;
+      --shadow: 0 8px 24px rgba(24, 35, 54, .08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 44px; }
+    .nav { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 13px; font-weight: 700; }
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      padding: 24px 0 22px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 22px;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 42px); line-height: 1.12; letter-spacing: 0; }
+    h2 { margin: 0 0 12px; font-size: 20px; letter-spacing: 0; }
+    h3 { margin: 0 0 8px; font-size: 16px; letter-spacing: 0; }
+    p { margin: 0 0 10px; }
+    .subtitle { max-width: 780px; color: var(--muted); font-size: 15px; }
+    .stamp { text-align: right; color: var(--muted); font-size: 13px; white-space: nowrap; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 18px; margin-bottom: 16px; }
+    .grid { display: grid; gap: 16px; }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi { min-height: 132px; display: flex; flex-direction: column; justify-content: space-between; }
+    .kpi .label { color: var(--muted); font-size: 13px; }
+    .kpi .value { font-size: 30px; line-height: 1.1; font-weight: 760; }
+    .kpi .note { color: var(--muted); font-size: 13px; }
+    .summary { display: grid; grid-template-columns: 1.05fr .95fr; gap: 16px; align-items: start; }
+    .takeaways { margin: 0; padding-left: 18px; }
+    .takeaways li { margin: 8px 0; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: #fbfcfe;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .pill.good { color: var(--green); border-color: rgba(36,118,80,.28); background: rgba(36,118,80,.08); }
+    .pill.warn { color: var(--amber); border-color: rgba(182,118,29,.28); background: rgba(182,118,29,.08); }
+    .pill.bad { color: var(--red); border-color: rgba(196,73,63,.28); background: rgba(196,73,63,.08); }
+    .pill.info { color: var(--blue); border-color: rgba(45,104,178,.28); background: rgba(45,104,178,.08); }
+    .chart-box { min-height: 390px; }
+    svg { width: 100%; height: auto; display: block; }
+    .legend { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1040px; background: #fff; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { text-align: left; color: #344054; font-size: 12px; background: #f8fafc; position: sticky; top: 0; }
+    tr:last-child td { border-bottom: 0; }
+    .rank { font-weight: 760; }
+    .small { color: var(--muted); font-size: 12px; }
+    .stock-card { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: #fff; }
+    .stock-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; margin-bottom: 10px; }
+    .stock-title { font-size: 18px; font-weight: 760; }
+    .code { color: var(--muted); font-size: 13px; margin-left: 6px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+    .metric { border: 1px solid #edf0f5; border-radius: 6px; padding: 8px; background: #fbfcfe; }
+    .metric b { display: block; font-size: 14px; }
+    .metric span { color: var(--muted); font-size: 12px; }
+    .evidence { margin-top: 10px; padding: 10px; border-radius: 6px; background: #f7f8fb; border: 1px solid #edf0f5; color: #3b4655; }
+    .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .source-list { margin: 0; padding-left: 18px; }
+    .source-list li { margin: 6px 0; }
+    .footnote { color: var(--muted); font-size: 12px; }
+    @media (max-width: 880px) {
+      header, .summary, .grid.cols-2, .grid.cols-3, .cards-grid { grid-template-columns: 1fr; }
+      .stamp { text-align: left; }
+      .metrics { grid-template-columns: 1fr; }
+      .wrap { padding: 20px 14px 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="nav">
+      <a href="/?lang=en">Back to index</a>
+      <a href="/reports/earning-crowding.html">中文版本</a>
+    </div>
+    <header>
+      <div>
+        <h1>XHS Profit Effect Crowding Report</h1>
+        <div class="subtitle">This sample reads XHS posts about outsized profits, returns, and doubles. The goal is not to follow bragging posts, but to identify where retail profit stories are most concentrated and where chase risk is rising.</div>
+      </div>
+      <div class="stamp">
+        Sample time: 2026-05-31<br />
+        Market data through: 2026-05-29 close<br />
+        Data file: xhs_earning_raw.json
+      </div>
+    </header>
+
+    <div class="grid cols-3">
+      <section class="kpi">
+        <div class="label">XHS observations</div>
+        <div class="value">278 cards</div>
+        <div class="note">Searches covered profit-bragging phrases, returns, gains, doubles, and popular technology stocks.</div>
+      </section>
+      <section class="kpi">
+        <div class="label">Detail-page samples</div>
+        <div class="value">24 posts</div>
+        <div class="note">Priority was given to recent high-interaction posts, retail-like accounts, and comments naming specific stocks.</div>
+      </section>
+      <section class="kpi">
+        <div class="label">Main conclusion</div>
+        <div class="value">AI hardware is crowded</div>
+        <div class="note">FII, Zhongji Innolight, Eoptolink, Cambricon, Victory Giant, TFC, and JCET are the most concentrated names.</div>
+      </section>
+    </div>
+
+    <section>
+      <div class="summary">
+        <div>
+          <h2>Executive Summary</h2>
+          <ul class="takeaways">
+            <li><b>Profit posts are heavily concentrated in AI hardware.</b> Retail users and comments repeatedly mention technology, AI hardware, memory chips, compute, and power names.</li>
+            <li><b>CPO and high-position technology names are the most crowded.</b> Zhongji Innolight gained more than 100% over 60 days, Eoptolink about 85%, and TFC about 47% over 20 days. Fundamentals are strong, but XHS now carries full-position, margin, ranking-board, and "made two years of salary" narratives.</li>
+            <li><b>FII and Victory Giant look less exhausted than the CPO leaders.</b> Both have clear earnings growth and industry logic, but retail awareness has expanded enough that fresh buying should wait for disagreement.</li>
+            <li><b>JCET, HGTECH, Goldenmax, and Shandong Fiberglass are higher-beta diffusion trades.</b> Their recent returns look bright, but some fundamental quality does not fully match the short-term move.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>How to Read It</h2>
+          <p><b>Profit-effect crowding</b> rises when XHS users start posting gains, asking whether they can still get on board, and envying profitable holders. This is not a buy signal; it is a warning that emotion may be near a local peak.</p>
+          <p><b>Holdability</b> is judged through Q1 earnings, industry logic, and capital acceptance. High crowding with high quality can be watched after a pullback; high crowding with weak quality should be avoided first.</p>
+          <div class="legend">
+            <span class="pill good">Strong trend, wait for disagreement</span>
+            <span class="pill warn">Crowding visible</span>
+            <span class="pill bad">High-position chase risk</span>
+            <span class="pill info">Non-A-share noise</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid cols-2">
+      <section class="chart-box">
+        <h2>Profit-Effect Crowding</h2>
+        <div id="barChart"></div>
+        <p class="footnote">Crowding is a sample-based score using stock-name mentions, profit context, interaction level, retail-account traits, and recency. It is not a full-web post count.</p>
+      </section>
+      <section class="chart-box">
+        <h2>Crowding vs Chase Risk</h2>
+        <div id="scatterChart"></div>
+        <p class="footnote">Further right means more crowded. Higher means closer to a "bragging after a big move" chase-risk zone. Larger bubbles indicate stronger 20D / 60D moves.</p>
+      </section>
+    </div>
+
+    <section>
+      <h2>Crowded Stock Ranking</h2>
+      <div class="table-wrap">
+        <table id="rankTable">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Stock</th>
+              <th>Crowding Rating</th>
+              <th>XHS Signal</th>
+              <th>Price Location</th>
+              <th>Q1 Quality</th>
+              <th>Trading Implication</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Stock Notes</h2>
+      <div class="cards-grid" id="stockCards"></div>
+    </section>
+
+    <section>
+      <h2>Non-Single-Stock Signals</h2>
+      <p><b>Nasdaq / overseas tech:</b> Samples include posts such as RMB 1M Nasdaq exposure and RMB 140K profit in May. XHS profit-bragging is not limited to A-shares; overseas technology indexes also drive the wealth-effect narrative.</p>
+      <p><b>Hong Kong DRAM / SK Hynix / Biren:</b> Hong Kong and memory-chain keywords appeared as part of the same risk appetite driving CPO, compute, and storage diffusion.</p>
+      <p><b>Dividend low-vol / power / baijiu:</b> Some fund and sector-rotation posts mention undervaluation, dividend-low-vol, power, and baijiu, but these are not the single-stock bragging core.</p>
+    </section>
+
+    <section>
+      <h2>Sample Links</h2>
+      <ul class="source-list">
+        <li><a href="https://www.xiaohongshu.com/search_result/6a19a4720000000007023b7e?xsec_token=ABJn4adaZkaLCRR9qHqcmzF4p-6lXR7W_8okzMMGNMtqk=&xsec_source=">May close, total profit above RMB 1.1M</a>: comments mention HGTECH, Goldenmax, Shandong Fiberglass, and Zhongji Innolight.</li>
+        <li><a href="https://www.xiaohongshu.com/search_result/6a0ecc510000000007026510?xsec_token=ABmWemk0hmVZ3XTWNSt_unhy6Ts-UbIehUhh5XdPqxnJo=&xsec_source=">Tonghuashun profit-ranking top 100</a>: comments mention holding Zhongji Innolight and Eoptolink with full position and margin.</li>
+        <li><a href="https://www.xiaohongshu.com/search_result/6a1673c10000000007021622?xsec_token=ABv2wkahbQvWexNFKXpYPR4-5L0L5TcaGWYdIHNGsXL9s=&xsec_source=">Wudaokou stock traders should be making a lot</a>: comments discuss FII returns.</li>
+        <li><a href="https://www.xiaohongshu.com/search_result/6a156e0b0000000036033bd8?xsec_token=ABEQxS_uzWa7yUQ4stw35d7LcuZ-oC_BautluuXBEmSRc=&xsec_source=">Five days made two years of salary</a>: high-beta leader and JCET context.</li>
+        <li>Market and financial data: Sohu historical market data and Eastmoney financial analysis APIs; Q1 2026 reporting period, market data through 2026-05-29.</li>
+      </ul>
+      <p class="footnote">XHS link tokens may expire. If a link fails, search the title in XHS to verify context.</p>
+    </section>
+  </div>
+
+  <script>
+    const stocks = [
+      {
+        rank: 1, name: "FII", code: "601138", rating: "Strong trend; wait for disagreement", crowd: 92, chaseRisk: 72, quality: 88, bubble: 32.18,
+        close: "73.40", ret20: "+7.62%", ret60: "+32.18%", draw60: "-7.82%",
+        revenue: "RMB 251.08B", revYoY: "+56.52%", profit: "RMB 10.60B", npYoY: "+102.55%",
+        tag: "AI servers / compute delivery",
+        evidence: "FII appears among the highest-frequency names. One comment thread reviewed buying on EPS expectations and seeing about 50% return over two months.",
+        action: "Fundamentals are strong, but do not add during the acceleration phase after bragging sentiment heats up. Wait for heavy-volume disagreement or a 20-day-line retest.",
+        risk: "Market reclassifies the company as low-margin manufacturing, or AI server order expectations cool."
+      },
+      {
+        rank: 2, name: "Zhongji Innolight", code: "300308", rating: "Crowding visible", crowd: 90, chaseRisk: 94, quality: 95, bubble: 103.51,
+        close: "1161.16", ret20: "+40.75%", ret60: "+103.51%", draw60: "-4.04%",
+        revenue: "RMB 19.50B", revYoY: "+192.12%", profit: "RMB 5.74B", npYoY: "+262.28%",
+        tag: "CPO leader",
+        evidence: "Profit-ranking samples mention full-position and margin holding in Zhongji Innolight and Eoptolink. Other titles include breaking 1000 and one-year gains.",
+        action: "Company quality is excellent, but the XHS profit effect has already spilled over. New money should wait for a meaningful pullback.",
+        risk: "Crowded trading, rumor shocks, order cadence, and valuation drawdown."
+      },
+      {
+        rank: 3, name: "Eoptolink", code: "300502", rating: "Crowding visible", crowd: 86, chaseRisk: 90, quality: 90, bubble: 85.42,
+        close: "706.45", ret20: "+31.93%", ret60: "+85.42%", draw60: "-3.75%",
+        revenue: "RMB 8.34B", revYoY: "+105.76%", profit: "RMB 2.78B", npYoY: "+76.80%",
+        tag: "CPO leader",
+        evidence: "Appears alongside Zhongji Innolight in profit-ranking, margin-holding, and optical-module climax contexts. Retail profit narratives are very concentrated.",
+        action: "Right-side strength can be tracked, but XHS bragging should not be treated as an entry. Wait for volume disagreement and stabilization.",
+        risk: "Positioning is one-sided; any industry cooling first hits high-position names."
+      },
+      {
+        rank: 4, name: "Victory Giant", code: "300476", rating: "Strong trend; wait for disagreement", crowd: 70, chaseRisk: 68, quality: 78, bubble: 21.5,
+        close: "368.52", ret20: "+17.72%", ret60: "+21.50%", draw60: "-8.46%",
+        revenue: "RMB 5.52B", revYoY: "+27.99%", profit: "RMB 1.29B", npYoY: "+39.95%",
+        tag: "AI PCB / server chain",
+        evidence: "There are specific samples about Victory Giant profit taking and posts calling it the year's biggest winner.",
+        action: "Crowding is lower than the CPO core. If AI PCB orders keep delivering, wait for disagreement rather than chase intraday emotion.",
+        risk: "Short-term move lifted valuation; PCB demand may miss expectations."
+      },
+      {
+        rank: 5, name: "Cambricon", code: "688256", rating: "High-volatility crowding", crowd: 68, chaseRisk: 80, quality: 82, bubble: 9.91,
+        close: "1310.00", ret20: "-4.69%", ret60: "+9.91%", draw60: "-33.37%",
+        revenue: "RMB 2.89B", revYoY: "+159.56%", profit: "RMB 1.01B", npYoY: "+185.04%",
+        tag: "Domestic AI chips",
+        evidence: "Samples include viral stories about friends making enough for a home from Cambricon and FII, plus long-ago Cambricon purchases.",
+        action: "The drawdown is large and elasticity remains, but the XHS narrative is story-like. Keep it on a watchlist with strict risk control.",
+        risk: "Huge valuation elasticity and high demand for order / earnings validation."
+      },
+      {
+        rank: 6, name: "TFC", code: "300394", rating: "High-position chase risk", crowd: 62, chaseRisk: 88, quality: 86, bubble: 46.93,
+        close: "455.20", ret20: "+46.93%", ret60: "+30.06%", draw60: "-7.55%",
+        revenue: "RMB 1.33B", revYoY: "+40.82%", profit: "RMB 492M", npYoY: "+45.79%",
+        tag: "CPO components",
+        evidence: "Searches repeatedly showed TFC profit, target-price, and 20cm-expectation keywords. The prior bagholder sample also showed chase-trap reflection.",
+        action: "Fundamentals are good but short-term crowding is high. XHS shows both trapped and profitable users, meaning volatility is elevated.",
+        risk: "The 20-day move is too large; profit taking and new chase money can collide on pullbacks."
+      },
+      {
+        rank: 7, name: "JCET", code: "600584", rating: "High-position chase risk", crowd: 58, chaseRisk: 92, quality: 56, bubble: 81.93,
+        close: "82.05", ret20: "+81.93%", ret60: "+75.43%", draw60: "-13.54%",
+        revenue: "RMB 9.17B", revYoY: "-1.76%", profit: "RMB 290M", npYoY: "+42.74%",
+        tag: "Packaging / memory diffusion",
+        evidence: "Phrases like selling JCET when the drumbeat was loudest and making two years of salary in five days indicate a hot diffusion trade.",
+        action: "Improving fundamentals, but the move far exceeds the earnings slope. Unless trading skill is high, wait for a deep pullback.",
+        risk: "Packaging-cycle expectations are priced early; turnover is overheated."
+      },
+      {
+        rank: 8, name: "HGTECH", code: "000988", rating: "High-volatility crowding", crowd: 46, chaseRisk: 76, quality: 72, bubble: 59.97,
+        close: "151.92", ret20: "+31.43%", ret60: "+59.97%", draw60: "-13.58%",
+        revenue: "RMB 4.27B", revYoY: "+27.13%", profit: "RMB 638M", npYoY: "+55.76%",
+        tag: "Optical modules / laser processing",
+        evidence: "Profit-post comments directly asked whether HGTECH could rebound to 170, suggesting retail target-price chasing.",
+        action: "There is earnings support, but the move is not small. Wait for a pullback that holds and for turnover to cool.",
+        risk: "Target-price questions at highs often mean short-term expectations are crowded."
+      },
+      {
+        rank: 9, name: "Goldenmax", code: "002636", rating: "High-volatility crowding", crowd: 42, chaseRisk: 84, quality: 66, bubble: 96.22,
+        close: "53.51", ret20: "+15.62%", ret60: "+96.22%", draw60: "-5.79%",
+        revenue: "RMB 1.26B", revYoY: "+31.36%", profit: "RMB 202M", npYoY: "+763.91%",
+        tag: "Electronic materials / high beta",
+        evidence: "Profit-post comments asked whether Goldenmax had been sold, showing short-term profit holders are being watched.",
+        action: "Earnings elasticity is high, but the stock is near a 60-day double. Do not chase XHS heat.",
+        risk: "Low-base growth and theme money can reverse quickly."
+      },
+      {
+        rank: 10, name: "Shandong Fiberglass", code: "605006", rating: "High-position chase risk", crowd: 38, chaseRisk: 86, quality: 42, bubble: 77.0,
+        close: "18.32", ret20: "+66.09%", ret60: "+77.00%", draw60: "-9.75%",
+        revenue: "RMB 845M", revYoY: "+39.05%", profit: "RMB 10M", npYoY: "+15.43%",
+        tag: "Electronic cloth / fiberglass diffusion",
+        evidence: "Profit-post comments asked about Shandong Fiberglass and electronic cloth, a sign of diffusion from the core theme to edge beta.",
+        action: "Once XHS starts asking, it is no longer early. Profit quality is low, so be cautious on continuation.",
+        risk: "Theme fades, profit quality is weak, and 60-day move is too large."
+      }
+    ];
+
+    function ratingClass(rating) {
+      if (rating.includes("Strong trend")) return "good";
+      if (rating.includes("Crowding") || rating.includes("volatility")) return "warn";
+      return "bad";
+    }
+
+    function drawBarChart() {
+      const data = [...stocks].sort((a, b) => b.crowd - a.crowd);
+      const w = 720, row = 28, left = 132, right = 42, top = 28, h = top + data.length * row + 38;
+      const bars = data.map((d, i) => {
+        const y = top + i * row;
+        const bw = (w - left - right) * d.crowd / 100;
+        const color = d.crowd >= 80 ? "var(--red)" : d.crowd >= 60 ? "var(--amber)" : "var(--blue)";
+        return `
+          <text x="0" y="${y + 17}" font-size="12" fill="#344054">${d.name}</text>
+          <rect x="${left}" y="${y + 5}" width="${w-left-right}" height="14" rx="3" fill="#edf1f7"></rect>
+          <rect x="${left}" y="${y + 5}" width="${bw.toFixed(1)}" height="14" rx="3" fill="${color}"></rect>
+          <text x="${left + bw + 8}" y="${y + 17}" font-size="12" fill="#344054">${d.crowd}</text>
+        `;
+      }).join("");
+      document.getElementById("barChart").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Profit crowding bar chart">
+          <text x="${left}" y="14" font-size="12" fill="#667085">Profit-effect crowding</text>
+          ${bars}
+          <line x1="${left}" y1="${h-24}" x2="${w-right}" y2="${h-24}" stroke="#d8dee8"></line>
+          <text x="${left}" y="${h-6}" font-size="11" fill="#667085">0</text>
+          <text x="${w-right-18}" y="${h-6}" font-size="11" fill="#667085">100</text>
+        </svg>
+      `;
+    }
+
+    function drawScatterChart() {
+      const w = 720, h = 390, pad = 48;
+      const plotW = w - pad * 2, plotH = h - pad * 2;
+      const points = stocks.map(d => {
+        const x = pad + plotW * d.crowd / 100;
+        const y = h - pad - plotH * d.chaseRisk / 100;
+        const radius = 7 + Math.min(18, Math.abs(d.bubble) / 5);
+        const color = d.chaseRisk >= 86 ? "var(--red)" : d.chaseRisk >= 72 ? "var(--amber)" : "var(--green)";
+        return `
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${radius.toFixed(1)}" fill="${color}" opacity=".78"></circle>
+          <text x="${(x + radius + 4).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="11" fill="#1f2937">${d.name}</text>
+        `;
+      }).join("");
+      document.getElementById("scatterChart").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Crowding and chase-risk scatter chart">
+          <rect x="${pad}" y="${pad}" width="${plotW}" height="${plotH}" fill="#fbfcfe" stroke="#d8dee8"></rect>
+          <line x1="${pad + plotW * .65}" y1="${pad}" x2="${pad + plotW * .65}" y2="${h-pad}" stroke="#d8dee8" stroke-dasharray="4 4"></line>
+          <line x1="${pad}" y1="${h - pad - plotH * .75}" x2="${w-pad}" y2="${h - pad - plotH * .75}" stroke="#d8dee8" stroke-dasharray="4 4"></line>
+          <text x="${pad}" y="24" font-size="12" fill="#667085">Chase risk</text>
+          <text x="${w-pad-124}" y="${h-12}" font-size="12" fill="#667085">Profit-effect crowding</text>
+          <text x="${pad + plotW * .67}" y="${pad + 18}" font-size="11" fill="#667085">Crowded high-risk zone</text>
+          <text x="${pad + 8}" y="${h - pad - 10}" font-size="11" fill="#667085">Emotion not full</text>
+          ${points}
+        </svg>
+      `;
+    }
+
+    function renderTable() {
+      document.querySelector("#rankTable tbody").innerHTML = stocks.map(s => `
+        <tr>
+          <td class="rank">${s.rank}</td>
+          <td><b>${s.name}</b><span class="code">${s.code}</span><br><span class="small">${s.tag}</span></td>
+          <td><span class="pill ${ratingClass(s.rating)}">${s.rating}</span><br><span class="small">Chase risk ${s.chaseRisk}</span></td>
+          <td>${s.crowd}<br><span class="small">${s.evidence}</span></td>
+          <td>20D ${s.ret20}<br>60D ${s.ret60}<br><span class="small">From 60D high ${s.draw60}</span></td>
+          <td>Revenue ${s.revenue} (${s.revYoY})<br>Net profit ${s.profit} (${s.npYoY})</td>
+          <td>${s.action}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderCards() {
+      document.getElementById("stockCards").innerHTML = stocks.map(s => `
+        <article class="stock-card">
+          <div class="stock-head">
+            <div>
+              <div class="stock-title">${s.name}<span class="code">${s.code}</span></div>
+              <div class="small">${s.tag}</div>
+            </div>
+            <span class="pill ${ratingClass(s.rating)}">${s.rating}</span>
+          </div>
+          <div class="metrics">
+            <div class="metric"><b>${s.crowd}</b><span>Profit crowding</span></div>
+            <div class="metric"><b>${s.chaseRisk}</b><span>Chase risk</span></div>
+            <div class="metric"><b>${s.quality}</b><span>Fundamental quality</span></div>
+          </div>
+          <p><b>Price:</b> close ${s.close}, 20D ${s.ret20}, 60D ${s.ret60}, from 60D high ${s.draw60}.</p>
+          <p><b>Q1:</b> revenue ${s.revenue} (${s.revYoY}), net profit ${s.profit} (${s.npYoY}).</p>
+          <div class="evidence"><b>XHS signal:</b> ${s.evidence}</div>
+          <p><b>Implication:</b> ${s.action}</p>
+          <p class="small"><b>Main risk:</b> ${s.risk}</p>
+        </article>
+      `).join("");
+    }
+
+    drawBarChart();
+    drawScatterChart();
+    renderTable();
+    renderCards();
+  </script>
+</body>
+</html>
