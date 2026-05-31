@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>小红书挣钱效应拥挤度报告</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --panel: #ffffff;
+      --ink: #18202a;
+      --muted: #667085;
+      --line: #d8dee8;
+      --red: #c4493f;
+      --amber: #b6761d;
+      --green: #247650;
+      --blue: #2d68b2;
+      --violet: #6f55ad;
+      --shadow: 0 8px 24px rgba(24, 35, 54, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 44px; }
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      padding: 24px 0 22px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 22px;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 42px); line-height: 1.12; letter-spacing: 0; }
+    h2 { margin: 0 0 12px; font-size: 20px; letter-spacing: 0; }
+    h3 { margin: 0 0 8px; font-size: 16px; letter-spacing: 0; }
+    .subtitle { max-width: 780px; color: var(--muted); font-size: 15px; }
+    .stamp { text-align: right; color: var(--muted); font-size: 13px; white-space: nowrap; }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .grid { display: grid; gap: 16px; }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi { min-height: 132px; display: flex; flex-direction: column; justify-content: space-between; }
+    .kpi .label { color: var(--muted); font-size: 13px; }
+    .kpi .value { font-size: 30px; line-height: 1.1; font-weight: 760; }
+    .kpi .note { color: var(--muted); font-size: 13px; }
+    .summary { display: grid; grid-template-columns: 1.05fr .95fr; gap: 16px; align-items: start; }
+    .takeaways { margin: 0; padding-left: 18px; }
+    .takeaways li { margin: 8px 0; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: #fbfcfe;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .pill.good { color: var(--green); border-color: rgba(36,118,80,.28); background: rgba(36,118,80,.08); }
+    .pill.warn { color: var(--amber); border-color: rgba(182,118,29,.28); background: rgba(182,118,29,.08); }
+    .pill.bad { color: var(--red); border-color: rgba(196,73,63,.28); background: rgba(196,73,63,.08); }
+    .pill.info { color: var(--blue); border-color: rgba(45,104,178,.28); background: rgba(45,104,178,.08); }
+    .chart-box { min-height: 390px; }
+    svg { width: 100%; height: auto; display: block; }
+    .legend { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1040px; background: #fff; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { text-align: left; color: #344054; font-size: 12px; background: #f8fafc; position: sticky; top: 0; }
+    tr:last-child td { border-bottom: 0; }
+    .rank { font-weight: 760; }
+    .small { color: var(--muted); font-size: 12px; }
+    .stock-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+    }
+    .stock-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; margin-bottom: 10px; }
+    .stock-title { font-size: 18px; font-weight: 760; }
+    .code { color: var(--muted); font-size: 13px; margin-left: 6px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+    .metric { border: 1px solid #edf0f5; border-radius: 6px; padding: 8px; background: #fbfcfe; }
+    .metric b { display: block; font-size: 14px; }
+    .metric span { color: var(--muted); font-size: 12px; }
+    .evidence { margin-top: 10px; padding: 10px; border-radius: 6px; background: #f7f8fb; border: 1px solid #edf0f5; color: #3b4655; }
+    .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .source-list { margin: 0; padding-left: 18px; }
+    .source-list li { margin: 6px 0; }
+    .footnote { color: var(--muted); font-size: 12px; }
+    @media (max-width: 880px) {
+      header, .summary, .grid.cols-2, .grid.cols-3, .cards-grid { grid-template-columns: 1fr; }
+      .stamp { text-align: left; }
+      .metrics { grid-template-columns: 1fr; }
+      .wrap { padding: 20px 14px 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>小红书挣钱效应拥挤度报告</h1>
+        <div class="subtitle">这次看“赚麻了/挣麻了/收益/盈利/翻倍”帖。报告目标不是追随炫耀，而是识别小红书素人挣钱效应集中在哪些票上，以及哪些已经进入“锣鼓最响、接盘风险上升”的阶段。</div>
+      </div>
+      <div class="stamp">
+        采样时间：2026-05-31<br />
+        行情截至：2026-05-29 收盘<br />
+        数据文件：xhs_earning_raw.json
+      </div>
+    </header>
+
+    <div class="grid cols-3">
+      <section class="kpi">
+        <div class="label">本轮小红书观察</div>
+        <div class="value">278 张卡片</div>
+        <div class="note">围绕赚麻、挣麻、盈利、收益、翻倍和热门科技股搜索。</div>
+      </section>
+      <section class="kpi">
+        <div class="label">详情页样本</div>
+        <div class="value">24 个</div>
+        <div class="note">优先读取近期高互动、素人账户、评论里出现具体标的的帖子。</div>
+      </section>
+      <section class="kpi">
+        <div class="label">主线结论</div>
+        <div class="value">AI 硬件拥挤</div>
+        <div class="note">工业富联、中际旭创、新易盛、寒武纪、胜宏、天孚、长电最集中。</div>
+      </section>
+    </div>
+
+    <section>
+      <div class="summary">
+        <div>
+          <h2>结论摘要</h2>
+          <ul class="takeaways">
+            <li><b>赚钱帖高度集中在 AI 硬件。</b>小红书素人和评论区反复出现“科技、AI 硬件、存储芯片、算力、电力一骑绝尘”的叙事，具体票名集中在工业富联、中际旭创、新易盛、胜宏科技、天孚通信、长电科技、寒武纪。</li>
+            <li><b>最拥挤的是 CPO 和高位科技。</b>中际旭创 60 日涨幅超过 100%，新易盛 60 日涨幅约 85%，天孚通信 20 日涨幅约 47%。这些票基本面强，但小红书开始出现“满仓满融死抱”“盈利榜”“赚两年工资”的炫耀语境，追高赔率下降。</li>
+            <li><b>工业富联和胜宏科技相对更像“赚钱效应还没完全散尽”。</b>两者都有明确盈利增长和产业逻辑，但已经被素人讨论显著覆盖，适合等分歧，不适合情绪最热时加速追。</li>
+            <li><b>长电科技、华工科技、金安国纪、山东玻纤属于高弹性扩散层。</b>近期收益很亮眼，但有些基本面质量和短期涨幅不匹配，接力难度更高。</li>
+          </ul>
+        </div>
+        <div>
+          <h2>读法</h2>
+          <p><b>赚钱拥挤度</b>越高，说明小红书已经开始“晒收益、问还能不能上车、羡慕赚钱的人”。这不是买入信号，而是接近情绪高潮的提示。</p>
+          <p><b>可持有质量</b>看一季报、产业逻辑和资金承接。高拥挤但高质量可以等回撤；高拥挤但质量一般，优先回避。</p>
+          <div class="legend">
+            <span class="pill good">强趋势但等分歧</span>
+            <span class="pill warn">拥挤明显</span>
+            <span class="pill bad">高位接盘风险</span>
+            <span class="pill info">非 A 股噪声</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid cols-2">
+      <section class="chart-box">
+        <h2>赚钱拥挤度</h2>
+        <div id="barChart"></div>
+        <p class="footnote">拥挤度来自样本内股票名出现、收益/盈利语境、互动量、素人属性和近期性。不是全网发帖数。</p>
+      </section>
+      <section class="chart-box">
+        <h2>拥挤度 × 接盘风险</h2>
+        <div id="scatterChart"></div>
+        <p class="footnote">越靠右越拥挤，越靠上越接近“炫耀后追高风险”。气泡越大，表示 20/60 日涨幅越猛。</p>
+      </section>
+    </div>
+
+    <section>
+      <h2>拥挤标的排序</h2>
+      <div class="table-wrap">
+        <table id="rankTable">
+          <thead>
+            <tr>
+              <th>排序</th>
+              <th>标的</th>
+              <th>拥挤评级</th>
+              <th>小红书信号</th>
+              <th>走势位置</th>
+              <th>一季报质量</th>
+              <th>操作含义</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>标的详析</h2>
+      <div class="cards-grid" id="stockCards"></div>
+    </section>
+
+    <section>
+      <h2>非单一 A 股信号</h2>
+      <p><b>纳指/纳斯达克：</b>样本中有“百万纳指，5 月盈利 14w”“长期持有减少操作”等内容，说明小红书收益炫耀不只在 A 股，海外科技指数也是强挣钱效应来源。但这类内容不能直接映射到 A 股个股。</p>
+      <p><b>港股 DRAM/海力士/壁仞：</b>港股和存储链也出现翻倍、海力士、DRAM、国产替代等关键词，和 A 股的 CPO/算力/存储扩散是同一风险偏好。</p>
+      <p><b>红利低波/电力/白酒：</b>有“低估大爆发”“红利低波”“电力”“白酒”等基金/赛道语境，更多是低估定投与板块轮动，不是单一股票炫耀主线。</p>
+    </section>
+
+    <section>
+      <h2>样本链接</h2>
+      <ul class="source-list">
+        <li><a href="https://www.xiaohongshu.com/search_result/6a19a4720000000007023b7e?xsec_token=ABJn4adaZkaLCRR9qHqcmzF4p-6lXR7W_8okzMMGNMtqk=&xsec_source=">5 月收官，总盈利 110w+ / 朴实的静香</a>：评论区出现华工、金安、山东玻纤、中际旭创等讨论。</li>
+        <li><a href="https://www.xiaohongshu.com/search_result/6a0ecc510000000007026510?xsec_token=ABmWemk0hmVZ3XTWNSt_unhy6Ts-UbIehUhh5XdPqxnJo=&xsec_source=">同花顺盈利榜百强 / 为国护盘小队长</a>：评论提到“满仓满融死抱中际旭创和新易盛”。</li>
+        <li><a href="https://www.xiaohongshu.com/search_result/6a1673c10000000007021622?xsec_token=ABv2wkahbQvWexNFKXpYPR4-5L0L5TcaGWYdIHNGsXL9s=&xsec_source=">五道口学院炒股的应该赚麻了吧</a>：评论里出现工业富联两个月约 50% 收益的讨论。</li>
+        <li><a href="https://www.xiaohongshu.com/search_result/6a156e0b0000000036033bd8?xsec_token=ABEQxS_uzWa7yUQ4stw35d7LcuZ-oC_BautluuXBEmSRc=&xsec_source=">5 天赚了两年工资 / 大金牛</a>：龙头、长电等高弹行情语境。</li>
+        <li><a href="https://www.xiaohongshu.com/search_result/6a19b2e3000000003700eaa9?xsec_token=ABJn4adaZkaLCRR9qHqcmzFzApv2G6GF2RafK9KTLV5NU=&xsec_source=">胜宏科技盈利 2w+ 落袋为安</a>：胜宏科技的具体收益帖。</li>
+        <li><a href="https://www.xiaohongshu.com/search_result/6a1b916e000000000803eab8?xsec_token=ABoZcP4uJN-QZktkOPQKhNYwtOC5G4XYu5y6FHukqH-CY=&xsec_source=">百万纳指，5 月盈利 14w</a>：海外科技指数收益炫耀样本。</li>
+        <li>行情/财报：搜狐历史行情接口、东方财富财务分析接口；财报口径为 2026 一季报，行情截至 2026-05-29。</li>
+      </ul>
+      <p class="footnote">小红书链接 token 可能过期；如打不开，用标题在站内搜索复核。报告不引用个人隐私信息，只保留公开标题、必要评论语境和链接。</p>
+    </section>
+  </div>
+
+  <script>
+    const stocks = [
+      {
+        rank: 1, name: "工业富联", code: "601138", rating: "强趋势但等分歧", crowd: 92, chaseRisk: 72, quality: 88, bubble: 32.18,
+        close: "73.40", ret20: "+7.62%", ret60: "+32.18%", draw60: "-7.82%",
+        revenue: "2510.78 亿", revYoY: "+56.52%", profit: "105.95 亿", npYoY: "+102.55%",
+        tag: "AI 服务器/算力交付",
+        evidence: "样本中工业富联出现频率最高之一，评论里有人复盘“三月预估 EPS、股价上 75、两个月约 50% 收益”。",
+        action: "基本面强，炫耀情绪升温后不追加速段。等放量分歧或回踩 20 日线附近再评估。",
+        risk: "被重新定价为代工低毛利，或 AI 服务器订单预期降温。"
+      },
+      {
+        rank: 2, name: "中际旭创", code: "300308", rating: "拥挤明显", crowd: 90, chaseRisk: 94, quality: 95, bubble: 103.51,
+        close: "1161.16", ret20: "+40.75%", ret60: "+103.51%", draw60: "-4.04%",
+        revenue: "194.96 亿", revYoY: "+192.12%", profit: "57.35 亿", npYoY: "+262.28%",
+        tag: "CPO 核心",
+        evidence: "同花顺盈利榜样本评论提到“满仓满融死抱中际旭创和新易盛”；另有“破千”“一年买入收益”的晒图类标题。",
+        action: "公司质量极强，但小红书挣钱效应已经充分外溢。除非是已有底仓，新增仓位更适合等显著回撤。",
+        risk: "拥挤交易、谣言扰动、订单节奏和估值共振回撤。"
+      },
+      {
+        rank: 3, name: "新易盛", code: "300502", rating: "拥挤明显", crowd: 86, chaseRisk: 90, quality: 90, bubble: 85.42,
+        close: "706.45", ret20: "+31.93%", ret60: "+85.42%", draw60: "-3.75%",
+        revenue: "83.38 亿", revYoY: "+105.76%", profit: "27.80 亿", npYoY: "+76.80%",
+        tag: "CPO 核心",
+        evidence: "与中际旭创一起出现在盈利榜、满仓满融和“光模块高潮”语境中，素人赚钱叙事非常集中。",
+        action: "右侧强势可以继续观察，但不把小红书炫耀当买点。等分歧放量后缩量企稳。",
+        risk: "短线筹码一致，任何行业降温都会先杀高位。"
+      },
+      {
+        rank: 4, name: "胜宏科技", code: "300476", rating: "强趋势但等分歧", crowd: 70, chaseRisk: 68, quality: 78, bubble: 21.5,
+        close: "368.52", ret20: "+17.72%", ret60: "+21.50%", draw60: "-8.46%",
+        revenue: "55.19 亿", revYoY: "+27.99%", profit: "12.88 亿", npYoY: "+39.95%",
+        tag: "AI PCB/服务器链",
+        evidence: "出现明确“胜宏科技盈利 2w+ 落袋为安”和“今年盈利最大的一只票”样本，赚钱效应明确但不如 CPO 极端。",
+        action: "相对 CPO 核心拥挤度略低。若 AI PCB 订单继续兑现，可等分歧低吸，不追日内情绪。",
+        risk: "短期涨幅后估值抬升，PCB 景气预期兑现不及预期。"
+      },
+      {
+        rank: 5, name: "寒武纪", code: "688256", rating: "高波动拥挤", crowd: 68, chaseRisk: 80, quality: 82, bubble: 9.91,
+        close: "1310.00", ret20: "-4.69%", ret60: "+9.91%", draw60: "-33.37%",
+        revenue: "28.85 亿", revYoY: "+159.56%", profit: "10.13 亿", npYoY: "+185.04%",
+        tag: "国产 AI 芯片",
+        evidence: "样本中有“朋友买寒武纪、工业富联赚了一套房”“五年前买入寒武纪”等爽文式传播。",
+        action: "回撤较深，弹性仍大，但小红书叙事偏爽文，适合只做跟踪池，不适合无风控追。",
+        risk: "估值弹性极大，盈利持续性和订单验证要求高。"
+      },
+      {
+        rank: 6, name: "天孚通信", code: "300394", rating: "高位接盘风险", crowd: 62, chaseRisk: 88, quality: 86, bubble: 46.93,
+        close: "455.20", ret20: "+46.93%", ret60: "+30.06%", draw60: "-7.55%",
+        revenue: "13.30 亿", revYoY: "+40.82%", profit: "4.92 亿", npYoY: "+45.79%",
+        tag: "CPO 零部件",
+        evidence: "搜索中反复出现天孚通信赚麻、研报目标价、20cm 预期等关键词；上一轮被套样本里也出现追高被套反思。",
+        action: "基本面好但短线拥挤。小红书从被套到赚钱两头都有，说明波动剧烈，追涨不划算。",
+        risk: "20 日涨幅过大，回撤时散户止盈和新追资金互相踩踏。"
+      },
+      {
+        rank: 7, name: "长电科技", code: "600584", rating: "高位接盘风险", crowd: 58, chaseRisk: 92, quality: 56, bubble: 81.93,
+        close: "82.05", ret20: "+81.93%", ret60: "+75.43%", draw60: "-13.54%",
+        revenue: "91.71 亿", revYoY: "-1.76%", profit: "2.90 亿", npYoY: "+42.74%",
+        tag: "封测/存储扩散",
+        evidence: "出现“锣鼓最响时把长电卖了”“5 天赚两年工资”这类情绪语言，说明扩散层交易已很热。",
+        action: "基本面改善但涨幅远超业绩斜率。除非短线能力强，否则只等深回撤。",
+        risk: "封测景气预期被提前透支，成交换手过热。"
+      },
+      {
+        rank: 8, name: "华工科技", code: "000988", rating: "高波动拥挤", crowd: 46, chaseRisk: 76, quality: 72, bubble: 59.97,
+        close: "151.92", ret20: "+31.43%", ret60: "+59.97%", draw60: "-13.58%",
+        revenue: "42.66 亿", revYoY: "+27.13%", profit: "6.38 亿", npYoY: "+55.76%",
+        tag: "光模块/激光加工",
+        evidence: "高盈利帖评论区直接问“华工还能反弹到 170 吗”，说明已进入散户追问目标价阶段。",
+        action: "有业绩支撑但涨幅不低。等回踩不破、成交降温后再看。",
+        risk: "高位问目标价通常意味着短线预期已拥挤。"
+      },
+      {
+        rank: 9, name: "金安国纪", code: "002636", rating: "高波动拥挤", crowd: 42, chaseRisk: 84, quality: 66, bubble: 96.22,
+        close: "53.51", ret20: "+15.62%", ret60: "+96.22%", draw60: "-5.79%",
+        revenue: "12.60 亿", revYoY: "+31.36%", profit: "2.02 亿", npYoY: "+763.91%",
+        tag: "电子材料/高弹性",
+        evidence: "高盈利帖子评论区追问“金安出了吗”，说明短线收益持仓已被围观。",
+        action: "业绩弹性强，但 60 日翻倍附近，不适合按小红书热度追。",
+        risk: "低基数高增和主题资金撤退后的估值回落。"
+      },
+      {
+        rank: 10, name: "山东玻纤", code: "605006", rating: "高位接盘风险", crowd: 38, chaseRisk: 86, quality: 42, bubble: 77.0,
+        close: "18.32", ret20: "+66.09%", ret60: "+77.00%", draw60: "-9.75%",
+        revenue: "8.45 亿", revYoY: "+39.05%", profit: "0.10 亿", npYoY: "+15.43%",
+        tag: "电子布/玻纤扩散",
+        evidence: "高盈利帖评论区问“山东玻纤看好吗，电子布的”，属于从主线向边缘弹性扩散。",
+        action: "小红书出现追问时已经不是早期。基本面利润率低，谨慎看待接力。",
+        risk: "主题退潮、利润质量弱、60 日涨幅过大。"
+      }
+    ];
+
+    function ratingClass(rating) {
+      if (rating.includes("强趋势")) return "good";
+      if (rating.includes("拥挤") || rating.includes("波动")) return "warn";
+      return "bad";
+    }
+
+    function drawBarChart() {
+      const data = [...stocks].sort((a, b) => b.crowd - a.crowd);
+      const w = 720, row = 28, left = 92, right = 42, top = 28, h = top + data.length * row + 38;
+      const bars = data.map((d, i) => {
+        const y = top + i * row;
+        const bw = (w - left - right) * d.crowd / 100;
+        const color = d.crowd >= 80 ? "var(--red)" : d.crowd >= 60 ? "var(--amber)" : "var(--blue)";
+        return `
+          <text x="0" y="${y + 17}" font-size="12" fill="#344054">${d.name}</text>
+          <rect x="${left}" y="${y + 5}" width="${w-left-right}" height="14" rx="3" fill="#edf1f7"></rect>
+          <rect x="${left}" y="${y + 5}" width="${bw.toFixed(1)}" height="14" rx="3" fill="${color}"></rect>
+          <text x="${left + bw + 8}" y="${y + 17}" font-size="12" fill="#344054">${d.crowd}</text>
+        `;
+      }).join("");
+      document.getElementById("barChart").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="赚钱拥挤度条形图">
+          <text x="${left}" y="14" font-size="12" fill="#667085">赚钱拥挤度</text>
+          ${bars}
+          <line x1="${left}" y1="${h-24}" x2="${w-right}" y2="${h-24}" stroke="#d8dee8"></line>
+          <text x="${left}" y="${h-6}" font-size="11" fill="#667085">0</text>
+          <text x="${w-right-18}" y="${h-6}" font-size="11" fill="#667085">100</text>
+        </svg>
+      `;
+    }
+
+    function drawScatterChart() {
+      const w = 720, h = 390, pad = 48;
+      const plotW = w - pad * 2, plotH = h - pad * 2;
+      const points = stocks.map(d => {
+        const x = pad + plotW * d.crowd / 100;
+        const y = h - pad - plotH * d.chaseRisk / 100;
+        const radius = 7 + Math.min(18, Math.abs(d.bubble) / 5);
+        const color = d.chaseRisk >= 86 ? "var(--red)" : d.chaseRisk >= 72 ? "var(--amber)" : "var(--green)";
+        return `
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${radius.toFixed(1)}" fill="${color}" opacity=".78"></circle>
+          <text x="${(x + radius + 4).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="11" fill="#1f2937">${d.name}</text>
+        `;
+      }).join("");
+      document.getElementById("scatterChart").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="拥挤度接盘风险散点图">
+          <rect x="${pad}" y="${pad}" width="${plotW}" height="${plotH}" fill="#fbfcfe" stroke="#d8dee8"></rect>
+          <line x1="${pad + plotW * .65}" y1="${pad}" x2="${pad + plotW * .65}" y2="${h-pad}" stroke="#d8dee8" stroke-dasharray="4 4"></line>
+          <line x1="${pad}" y1="${h - pad - plotH * .75}" x2="${w-pad}" y2="${h - pad - plotH * .75}" stroke="#d8dee8" stroke-dasharray="4 4"></line>
+          <text x="${pad}" y="24" font-size="12" fill="#667085">接盘风险</text>
+          <text x="${w-pad-88}" y="${h-12}" font-size="12" fill="#667085">赚钱拥挤度</text>
+          <text x="${pad + plotW * .67}" y="${pad + 18}" font-size="11" fill="#667085">拥挤高风险区</text>
+          <text x="${pad + 8}" y="${h - pad - 10}" font-size="11" fill="#667085">情绪未满</text>
+          ${points}
+        </svg>
+      `;
+    }
+
+    function renderTable() {
+      const tbody = document.querySelector("#rankTable tbody");
+      tbody.innerHTML = stocks.map(s => `
+        <tr>
+          <td class="rank">${s.rank}</td>
+          <td><b>${s.name}</b><span class="code">${s.code}</span><br><span class="small">${s.tag}</span></td>
+          <td><span class="pill ${ratingClass(s.rating)}">${s.rating}</span><br><span class="small">接盘风险 ${s.chaseRisk}</span></td>
+          <td>${s.crowd}<br><span class="small">${s.evidence}</span></td>
+          <td>20 日 ${s.ret20}<br>60 日 ${s.ret60}<br><span class="small">距 60 日高点 ${s.draw60}</span></td>
+          <td>营收 ${s.revenue}（${s.revYoY}）<br>净利 ${s.profit}（${s.npYoY}）</td>
+          <td>${s.action}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderCards() {
+      const box = document.getElementById("stockCards");
+      box.innerHTML = stocks.map(s => `
+        <article class="stock-card">
+          <div class="stock-head">
+            <div>
+              <div class="stock-title">${s.name}<span class="code">${s.code}</span></div>
+              <div class="small">${s.tag}</div>
+            </div>
+            <span class="pill ${ratingClass(s.rating)}">${s.rating}</span>
+          </div>
+          <div class="metrics">
+            <div class="metric"><b>${s.crowd}</b><span>赚钱拥挤度</span></div>
+            <div class="metric"><b>${s.chaseRisk}</b><span>接盘风险</span></div>
+            <div class="metric"><b>${s.quality}</b><span>基本面质量</span></div>
+          </div>
+          <p><b>走势：</b>收盘 ${s.close}，20 日 ${s.ret20}，60 日 ${s.ret60}，距 60 日高点 ${s.draw60}。</p>
+          <p><b>一季报：</b>营收 ${s.revenue}（${s.revYoY}），净利 ${s.profit}（${s.npYoY}）。</p>
+          <div class="evidence"><b>小红书信号：</b>${s.evidence}</div>
+          <p><b>操作含义：</b>${s.action}</p>
+          <p class="small"><b>主要风险：</b>${s.risk}</p>
+        </article>
+      `).join("");
+    }
+
+    drawBarChart();
+    drawScatterChart();
+    renderTable();
+    renderCards();
+  </script>
+</body>
+</html>

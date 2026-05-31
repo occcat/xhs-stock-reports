@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>小红书散户被套反指报告</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #1b1f24;
+      --muted: #667085;
+      --line: #d8dee8;
+      --red: #d74f45;
+      --amber: #b7791f;
+      --green: #227a52;
+      --blue: #2868b7;
+      --purple: #7754b8;
+      --shadow: 0 8px 24px rgba(24, 35, 54, .08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 44px; }
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      padding: 24px 0 22px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 22px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 4vw, 42px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+    .subtitle { max-width: 760px; color: var(--muted); font-size: 15px; }
+    .stamp {
+      text-align: right;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .grid { display: grid; gap: 16px; }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    h2 { margin: 0 0 12px; font-size: 20px; letter-spacing: 0; }
+    h3 { margin: 0 0 8px; font-size: 16px; letter-spacing: 0; }
+    .kpi {
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi .label { color: var(--muted); font-size: 13px; }
+    .kpi .value { font-size: 30px; line-height: 1.1; font-weight: 750; }
+    .kpi .note { color: var(--muted); font-size: 13px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: #fbfcfe;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .pill.good { color: var(--green); border-color: rgba(34,122,82,.28); background: rgba(34,122,82,.08); }
+    .pill.warn { color: var(--amber); border-color: rgba(183,121,31,.28); background: rgba(183,121,31,.08); }
+    .pill.bad { color: var(--red); border-color: rgba(215,79,69,.28); background: rgba(215,79,69,.08); }
+    .summary {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .takeaways {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .takeaways li { margin: 8px 0; }
+    .chart-box { min-height: 390px; }
+    svg { width: 100%; height: auto; display: block; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 980px; background: #fff; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th {
+      text-align: left;
+      color: #344054;
+      font-size: 12px;
+      background: #f8fafc;
+      position: sticky;
+      top: 0;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .rank { font-weight: 750; color: #111827; }
+    .small { color: var(--muted); font-size: 12px; }
+    .stock-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+    }
+    .stock-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 10px;
+    }
+    .stock-title { font-size: 18px; font-weight: 760; }
+    .code { color: var(--muted); font-size: 13px; margin-left: 6px; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .metric {
+      border: 1px solid #edf0f5;
+      border-radius: 6px;
+      padding: 8px;
+      background: #fbfcfe;
+    }
+    .metric b { display: block; font-size: 14px; }
+    .metric span { color: var(--muted); font-size: 12px; }
+    .evidence {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 6px;
+      background: #f7f8fb;
+      border: 1px solid #edf0f5;
+      color: #3b4655;
+    }
+    .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .legend { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .source-list { margin: 0; padding-left: 18px; }
+    .source-list li { margin: 6px 0; }
+    .footnote { color: var(--muted); font-size: 12px; }
+    @media (max-width: 880px) {
+      header, .summary, .grid.cols-2, .grid.cols-3, .cards-grid { grid-template-columns: 1fr; }
+      .stamp { text-align: left; }
+      .metrics { grid-template-columns: 1fr; }
+      .wrap { padding: 20px 14px 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>小红书散户被套反指报告</h1>
+        <div class="subtitle">目标不是找“谁亏得最惨”，而是把小红书上素人散户的被套情绪，转成可验证的反向观察清单：公司是否还行、催化是否仍在、走势是否已经接近资金重新定价的位置。</div>
+      </div>
+      <div class="stamp">
+        采样停止：2026-05-31<br />
+        行情截至：2026-05-29 收盘<br />
+        版本：v1 样本版
+      </div>
+    </header>
+
+    <div class="grid cols-3">
+      <section class="kpi">
+        <div class="label">本轮小红书观察</div>
+        <div class="value">20 组关键词</div>
+        <div class="note">围绕“股票被套、亏麻、割肉、补仓、具体票名”抓取搜索页与部分详情页。</div>
+      </section>
+      <section class="kpi">
+        <div class="label">有效信号口径</div>
+        <div class="value">素人优先</div>
+        <div class="note">日常昵称、momo、个人吐槽、评论自述亏损优先；教学号、投顾味、模板化解套号降权。</div>
+      </section>
+      <section class="kpi">
+        <div class="label">最终结论</div>
+        <div class="value">分两类看</div>
+        <div class="note">一类是真反指底部候选；另一类只是追高被套，基本面好但不适合当“底”。</div>
+      </section>
+    </div>
+
+    <section>
+      <div class="summary">
+        <div>
+          <h2>结论摘要</h2>
+          <ul class="takeaways">
+            <li><b>被套密度最高的不是最该抄的。</b>隆基绿能的痛感最强，甚至出现“70 附近拿到 15 附近”的极端评论，但当前基本面仍在产能出清期，属于反指陷阱，不是第一优先。</li>
+            <li><b>最像“公司还行、资金没到位”的反指候选：</b>东方财富、中国中免、宁德时代、海光信息。它们有基本面或产业催化，且近期位置没有 CPO 龙头那么拥挤。</li>
+            <li><b>天孚通信、中际旭创、新易盛要单独处理。</b>小红书确实出现追高被套信号，但这些是强趋势票的高位站岗，不是底部被套。它们适合等回撤和换手，不适合简单“反指抄底”。</li>
+            <li><b>万科这类不要被“叫得狠”误导。</b>散户痛感强，但基本面、现金流和行业周期没有给出足够正反馈，反指质量低。</li>
+          </ul>
+        </div>
+        <div>
+          <h2>使用规则</h2>
+          <p>我把每个标的拆成三维：<b>被套密度</b>看小红书素人痛感；<b>基本面/催化</b>看一季报和产业逻辑；<b>资金位置</b>看 20/60 日涨跌、回撤和成交。只有三者同时过关，才进入反指候选。</p>
+          <div class="legend">
+            <span class="pill good">A：可跟踪低吸</span>
+            <span class="pill warn">B：等确认</span>
+            <span class="pill bad">C/D：痛感强但别急</span>
+          </div>
+          <p class="footnote">说明：这是情绪和基本面交叉研究，不构成投资建议。小红书结果受登录状态、推荐排序和搜索词影响。</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid cols-2">
+      <section class="chart-box">
+        <h2>具体标的被套密度</h2>
+        <div id="barChart"></div>
+        <p class="footnote">被套密度是样本内主观量化：具体股票名出现、亏损/被套语境、评论痛感、互动量、素人属性、近期性。不是全网客观发帖数。</p>
+      </section>
+      <section class="chart-box">
+        <h2>反指二维图</h2>
+        <div id="scatterChart"></div>
+        <p class="footnote">越靠右表示被套情绪越强，越靠上表示基本面/催化越能支撑反向观察。气泡越大，表示近 60 日或高位回撤提供的位置弹性越大。</p>
+      </section>
+    </div>
+
+    <section>
+      <h2>反指候选排序</h2>
+      <div class="table-wrap">
+        <table id="rankTable">
+          <thead>
+            <tr>
+              <th>排序</th>
+              <th>标的</th>
+              <th>反指评级</th>
+              <th>被套密度</th>
+              <th>走势位置</th>
+              <th>一季报质量</th>
+              <th>抄底/观察条件</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>标的详析</h2>
+      <div class="cards-grid" id="stockCards"></div>
+    </section>
+
+    <section>
+      <h2>样本证据和筛选</h2>
+      <p><b>素人筛选规则：</b>账号名和内容更像个人日常、评论区自述亏损、没有明显“老师/课程/公式/主力解套”话术的内容权重更高。财经教学号、引流号、标题党只用来发现关键词，不作为核心证据。</p>
+      <p><b>已观察到的强信号：</b>一个“股票被套”详情页评论区出现大量自述做 T、割肉、补仓、深套的讨论，其中有用户明确提到隆基绿能从高位套到低位；搜索结果里出现“天孚通信追高被套出坑解套反思”这类具体标的帖；“被套麻了”“套了三年多”等泛情绪帖说明散户痛感仍集中在老赛道和高位科技。</p>
+      <ul class="source-list">
+        <li>小红书详情页：<a href="https://www.xiaohongshu.com/explore/6a13fc0b000000000803ec1c?xsec_token=ABc70txFZOp8Py5Nw4Tqx_eM_c_Z4wUuy8vvOaI-prhQE=&xsec_source=">股票被套 / momo</a></li>
+        <li>小红书搜索结果：<a href="https://www.xiaohongshu.com/search_result/6937b555000000001e02c9aa?xsec_token=AB1YJ3RJbxZbatKPG9XorDnEDhMKYmKjUWYphMct-CMGM=&xsec_source=">天孚通信追高被套出坑解套反思</a></li>
+        <li>小红书搜索结果：<a href="https://www.xiaohongshu.com/search_result/698495b70000000028023d6c?xsec_token=ABkSXQGqPyyaATxXzgCCv4TV91J6Vuz8Sd5C_RxfNGD0s=&xsec_source=">被套麻了</a></li>
+        <li>小红书搜索结果：<a href="https://www.xiaohongshu.com/search_result/69898929000000000a02b11f?xsec_token=ABdx6GOY5KBYLH7PhbXpZN-D0CMQZ5MBTnd7g89Mdp7jc=&xsec_source=">套了三年多的股</a></li>
+        <li>行情/财报：搜狐历史行情接口、东方财富财务分析接口；财报口径为 2026 一季报，行情截至 2026-05-29。</li>
+      </ul>
+      <p class="footnote">小红书链接中的 token 可能过期；若打不开，可用标题在小红书内搜索复核。</p>
+    </section>
+  </div>
+
+  <script>
+    const stocks = [
+      {
+        rank: 1, name: "东方财富", code: "300059", rating: "A-", trap: 61, quality: 82, reverse: 82,
+        close: "19.16", ret20: "-4.96%", ret60: "-12.71%", draw60: "-14.20%",
+        revenue: "50.31 亿", revYoY: "+44.34%", profit: "37.38 亿", npYoY: "+37.67%",
+        tag: "券商/财富管理 beta",
+        evidence: "小红书样本中“被套、亏麻、补仓回本”评论与泛券商散户情绪高度相关；该票不是叫得最凶，但更符合“资金没到位”的反指口径。",
+        action: "关注成交额和指数风险偏好回升。若市场放量而股价不再破 18.8-19.0 区间，反指有效性增强。",
+        risk: "行情 beta 消失、两融/基金销售不及预期。"
+      },
+      {
+        rank: 2, name: "中国中免", code: "601888", rating: "B+", trap: 68, quality: 73, reverse: 76,
+        close: "59.58", ret20: "-7.71%", ret60: "-23.71%", draw60: "-24.15%",
+        revenue: "169.06 亿", revYoY: "+0.96%", profit: "23.48 亿", npYoY: "+21.18%",
+        tag: "消费/免税修复",
+        evidence: "搜索和评论里老白马、消费权重的套牢感明显；中免属于“跌久了但盈利还在”的一类。",
+        action: "5 月 29 日放量反弹后不要追第一根，等回踩不破低点、成交缩量，再看消费风格是否持续。",
+        risk: "客流和客单价恢复慢，消费风格一日游。"
+      },
+      {
+        rank: 3, name: "宁德时代", code: "300750", rating: "B+", trap: 52, quality: 88, reverse: 74,
+        close: "424.00", ret20: "-0.86%", ret60: "+24.63%", draw60: "-9.55%",
+        revenue: "1291.31 亿", revYoY: "+52.45%", profit: "207.38 亿", npYoY: "+48.52%",
+        tag: "电池/储能/钠电",
+        evidence: "新能源车链条的长期套牢感仍在，但宁德的基本面比多数新能源标的硬，属于“被情绪拖累但业绩能接”的候选。",
+        action: "更适合作为中线观察，不是深跌抄底。看 400-420 区间支撑和储能/新电池催化兑现。",
+        risk: "锂电价格战、海外政策和估值中枢下移。"
+      },
+      {
+        rank: 4, name: "海光信息", code: "688041", rating: "B", trap: 42, quality: 82, reverse: 72,
+        close: "293.90", ret20: "+1.70%", ret60: "+13.50%", draw60: "-18.09%",
+        revenue: "40.34 亿", revYoY: "+68.06%", profit: "6.87 亿", npYoY: "+35.82%",
+        tag: "国产算力/CPU",
+        evidence: "小红书直接样本不算多，但 AI/半导体追高后的痛感在扩散；该票更适合放在“科技回撤反指”池里。",
+        action: "等 AI 硬件资金从 CPO 高位向国产算力扩散，或股价在 60 日回撤后缩量企稳。",
+        risk: "估值高、订单验证节奏慢。"
+      },
+      {
+        rank: 5, name: "科大讯飞", code: "002230", rating: "B-", trap: 59, quality: 54, reverse: 60,
+        close: "47.90", ret20: "-2.58%", ret60: "-11.82%", draw60: "-12.61%",
+        revenue: "52.74 亿", revYoY: "+13.23%", profit: "-1.70 亿", npYoY: "+12.17%",
+        tag: "AI 应用/教育",
+        evidence: "散户对 AI 应用票的等待感强，亏损后容易补仓；它有催化，但财务兑现弱于硬件链。",
+        action: "只适合等产品收入或订单数据验证后右侧介入，单靠小红书痛感不够。",
+        risk: "扣非质量弱、商业化不及预期。"
+      },
+      {
+        rank: 6, name: "比亚迪", code: "002594", rating: "B-", trap: 55, quality: 60, reverse: 58,
+        close: "96.18", ret20: "-5.22%", ret60: "-0.63%", draw60: "-13.99%",
+        revenue: "1502.25 亿", revYoY: "-11.82%", profit: "40.85 亿", npYoY: "-55.38%",
+        tag: "新能源车/出海",
+        evidence: "小红书上车主/投资者语境混在一起，负面情绪不低；但 Q1 利润压力使反指质量打折。",
+        action: "看价格战缓和、出海数据和毛利率拐点。没有盈利修复前，只能低仓位观察。",
+        risk: "价格战继续侵蚀利润。"
+      },
+      {
+        rank: 7, name: "赛力斯", code: "601127", rating: "C+", trap: 50, quality: 56, reverse: 55,
+        close: "81.46", ret20: "-8.42%", ret60: "-23.29%", draw60: "-23.80%",
+        revenue: "257.46 亿", revYoY: "+34.46%", profit: "7.54 亿", npYoY: "+0.89%",
+        tag: "华为汽车链",
+        evidence: "新能源车链条被套情绪里会自然带到赛力斯，但它更偏事件和新品周期，不是纯财报反指。",
+        action: "看问界订单、毛利率和华为汽车节奏。若事件催化不足，跌深也可能继续磨。",
+        risk: "扣非增速弱，产品周期波动大。"
+      },
+      {
+        rank: 8, name: "隆基绿能", code: "601012", rating: "C", trap: 92, quality: 38, reverse: 42,
+        close: "13.89", ret20: "-18.05%", ret60: "-23.34%", draw60: "-29.13%",
+        revenue: "111.92 亿", revYoY: "-18.03%", profit: "-19.20 亿", npYoY: "-34.20%",
+        tag: "光伏出清",
+        evidence: "本轮最强素人痛感之一：评论区出现“70 附近的隆基，现价 15 左右”这类深套表达。",
+        action: "先别把痛感当底。等行业价格止跌、公司毛利率转正、成交放量，再考虑反指变有效。",
+        risk: "产能出清慢，亏损扩张，低位再低位。"
+      },
+      {
+        rank: 9, name: "天孚通信", code: "300394", rating: "C", trap: 72, quality: 86, reverse: 40,
+        close: "455.20", ret20: "+46.93%", ret60: "+30.06%", draw60: "-7.55%",
+        revenue: "13.30 亿", revYoY: "+40.82%", profit: "4.92 亿", npYoY: "+45.79%",
+        tag: "CPO 高位强趋势",
+        evidence: "搜索结果出现“追高被套出坑反思”这种具体标的帖，说明散户在强势股上开始站岗。",
+        action: "基本面好，但不是底部反指。适合等 20-30% 级别回撤或横盘换手后再评估。",
+        risk: "拥挤交易，一旦 AI 硬件降温会先杀估值。"
+      },
+      {
+        rank: 10, name: "万科A", code: "000002", rating: "D", trap: 64, quality: 25, reverse: 25,
+        close: "3.55", ret20: "-5.33%", ret60: "-25.26%", draw60: "-25.73%",
+        revenue: "289.28 亿", revYoY: "-23.86%", profit: "-59.52 亿", npYoY: "+4.71%",
+        tag: "地产压力",
+        evidence: "老权重和地产链的散户被套痛感强，但这类痛感本身不能构成反指。",
+        action: "除非出现明确资产负债表修复和行业政策兑现，否则不纳入抄底池。",
+        risk: "现金流、资产减值、行业需求继续承压。"
+      }
+    ];
+
+    function ratingClass(rating) {
+      if (rating.startsWith("A")) return "good";
+      if (rating.startsWith("B")) return "warn";
+      return "bad";
+    }
+
+    function drawBarChart() {
+      const data = [...stocks].sort((a, b) => b.trap - a.trap);
+      const w = 720, row = 28, left = 92, right = 42, top = 28, h = top + data.length * row + 38;
+      const max = 100;
+      const bars = data.map((d, i) => {
+        const y = top + i * row;
+        const bw = (w - left - right) * d.trap / max;
+        const color = d.trap >= 70 ? "var(--red)" : d.trap >= 55 ? "var(--amber)" : "var(--blue)";
+        return `
+          <text x="0" y="${y + 17}" font-size="12" fill="#344054">${d.name}</text>
+          <rect x="${left}" y="${y + 5}" width="${w-left-right}" height="14" rx="3" fill="#edf1f7"></rect>
+          <rect x="${left}" y="${y + 5}" width="${bw.toFixed(1)}" height="14" rx="3" fill="${color}"></rect>
+          <text x="${left + bw + 8}" y="${y + 17}" font-size="12" fill="#344054">${d.trap}</text>
+        `;
+      }).join("");
+      document.getElementById("barChart").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="被套密度条形图">
+          <text x="${left}" y="14" font-size="12" fill="#667085">被套密度分</text>
+          ${bars}
+          <line x1="${left}" y1="${h-24}" x2="${w-right}" y2="${h-24}" stroke="#d8dee8"></line>
+          <text x="${left}" y="${h-6}" font-size="11" fill="#667085">0</text>
+          <text x="${w-right-18}" y="${h-6}" font-size="11" fill="#667085">100</text>
+        </svg>
+      `;
+    }
+
+    function drawScatterChart() {
+      const w = 720, h = 390, pad = 48;
+      const plotW = w - pad * 2, plotH = h - pad * 2;
+      const points = stocks.map(d => {
+        const x = pad + plotW * d.trap / 100;
+        const y = h - pad - plotH * d.quality / 100;
+        const radius = 7 + Math.min(17, Math.abs(parseFloat(d.draw60)) / 2.1);
+        const color = d.reverse >= 72 ? "var(--green)" : d.reverse >= 55 ? "var(--amber)" : "var(--red)";
+        return `
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${radius.toFixed(1)}" fill="${color}" opacity=".78"></circle>
+          <text x="${(x + radius + 4).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="11" fill="#1f2937">${d.name}</text>
+        `;
+      }).join("");
+      document.getElementById("scatterChart").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="反指二维散点图">
+          <rect x="${pad}" y="${pad}" width="${plotW}" height="${plotH}" fill="#fbfcfe" stroke="#d8dee8"></rect>
+          <line x1="${pad + plotW * .55}" y1="${pad}" x2="${pad + plotW * .55}" y2="${h-pad}" stroke="#d8dee8" stroke-dasharray="4 4"></line>
+          <line x1="${pad}" y1="${h - pad - plotH * .60}" x2="${w-pad}" y2="${h - pad - plotH * .60}" stroke="#d8dee8" stroke-dasharray="4 4"></line>
+          <text x="${pad}" y="24" font-size="12" fill="#667085">基本面/催化质量</text>
+          <text x="${w-pad-88}" y="${h-12}" font-size="12" fill="#667085">被套密度</text>
+          <text x="${pad + 10}" y="${pad + 18}" font-size="11" fill="#667085">质量高但不一定便宜</text>
+          <text x="${pad + plotW * .58}" y="${pad + 18}" font-size="11" fill="#667085">理想反指区</text>
+          <text x="${pad + 8}" y="${h - pad - 10}" font-size="11" fill="#667085">情绪弱</text>
+          <text x="${pad + plotW * .58}" y="${h - pad - 10}" font-size="11" fill="#667085">痛感强但需排雷</text>
+          ${points}
+        </svg>
+      `;
+    }
+
+    function renderTable() {
+      const tbody = document.querySelector("#rankTable tbody");
+      tbody.innerHTML = stocks.map(s => `
+        <tr>
+          <td class="rank">${s.rank}</td>
+          <td><b>${s.name}</b><span class="code">${s.code}</span><br><span class="small">${s.tag}</span></td>
+          <td><span class="pill ${ratingClass(s.rating)}">${s.rating}</span><br><span class="small">反指分 ${s.reverse}</span></td>
+          <td>${s.trap}</td>
+          <td>20 日 ${s.ret20}<br>60 日 ${s.ret60}<br><span class="small">距 60 日高点 ${s.draw60}</span></td>
+          <td>营收 ${s.revenue}（${s.revYoY}）<br>净利 ${s.profit}（${s.npYoY}）</td>
+          <td>${s.action}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderCards() {
+      const box = document.getElementById("stockCards");
+      box.innerHTML = stocks.map(s => `
+        <article class="stock-card">
+          <div class="stock-head">
+            <div>
+              <div class="stock-title">${s.name}<span class="code">${s.code}</span></div>
+              <div class="small">${s.tag}</div>
+            </div>
+            <span class="pill ${ratingClass(s.rating)}">${s.rating}</span>
+          </div>
+          <div class="metrics">
+            <div class="metric"><b>${s.trap}</b><span>被套密度</span></div>
+            <div class="metric"><b>${s.quality}</b><span>基本面/催化</span></div>
+            <div class="metric"><b>${s.reverse}</b><span>反指可用性</span></div>
+          </div>
+          <p><b>走势：</b>收盘 ${s.close}，20 日 ${s.ret20}，60 日 ${s.ret60}，距 60 日高点 ${s.draw60}。</p>
+          <p><b>一季报：</b>营收 ${s.revenue}（${s.revYoY}），净利 ${s.profit}（${s.npYoY}）。</p>
+          <div class="evidence"><b>小红书信号：</b>${s.evidence}</div>
+          <p><b>观察条件：</b>${s.action}</p>
+          <p class="small"><b>主要风险：</b>${s.risk}</p>
+        </article>
+      `).join("");
+    }
+
+    drawBarChart();
+    drawScatterChart();
+    renderTable();
+    renderCards();
+  </script>
+</body>
+</html>
