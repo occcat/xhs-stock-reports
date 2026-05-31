@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>X 时间线美股与宏观赔率报告</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --panel: #fff;
+      --ink: #18202a;
+      --muted: #667085;
+      --line: #d9e0e8;
+      --blue: #2d68b2;
+      --red: #c4493f;
+      --amber: #b6761d;
+      --green: #247650;
+      --violet: #6f55ad;
+      --shadow: 0 8px 24px rgba(24, 35, 54, .08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 44px; }
+    header { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: end; padding: 24px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+    h1 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 42px); line-height: 1.12; letter-spacing: 0; }
+    h2 { margin: 0 0 12px; font-size: 20px; letter-spacing: 0; }
+    h3 { margin: 0 0 8px; font-size: 16px; letter-spacing: 0; }
+    p { margin: 0; line-height: 1.65; }
+    .subtitle { max-width: 780px; color: var(--muted); font-size: 15px; }
+    .stamp { text-align: right; color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .grid { display: grid; gap: 16px; }
+    .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 18px; margin-bottom: 16px; }
+    .kpi { min-height: 132px; display: flex; flex-direction: column; justify-content: space-between; }
+    .kpi .label { color: var(--muted); font-size: 13px; }
+    .kpi .value { font-size: 30px; line-height: 1.1; font-weight: 760; }
+    .kpi .note { color: var(--muted); font-size: 13px; }
+    .chart { min-height: 310px; width: 100%; }
+    svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .axis text, .label { fill: var(--muted); font-size: 12px; }
+    .pick { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: #fff; min-height: 170px; }
+    .pick-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .pick-head a { font-size: 20px; font-weight: 750; }
+    .pick-head strong { color: var(--green); font-size: 20px; }
+    .pick p { font-size: 13px; color: #344054; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .chips span { border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; font-size: 12px; color: #344054; background: white; }
+    .notes { display: grid; gap: 10px; }
+    .note { border-left: 4px solid var(--blue); padding-left: 12px; color: #344054; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1120px; background: white; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; font-size: 13px; }
+    th { position: sticky; top: 0; background: #f8fafc; font-weight: 700; color: #344054; font-size: 12px; }
+    td.rank { color: var(--muted); font-variant-numeric: tabular-nums; width: 42px; }
+    .bar-mini { width: 96px; height: 6px; border-radius: 999px; background: #edf1f5; margin-top: 6px; overflow: hidden; }
+    .bar-mini span { display: block; height: 100%; background: var(--green); }
+    .source-links { margin-top: 8px; color: var(--muted); font-size: 12px; }
+    ul { margin: 0; padding-left: 20px; line-height: 1.7; }
+    .foot { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .back { display: inline-block; margin-bottom: 12px; font-size: 13px; font-weight: 700; }
+    @media (max-width: 980px) {
+      header, .grid.two, .grid.three, .grid.cols-2, .grid.cols-3, .grid.cols-4 { grid-template-columns: 1fr; }
+      .stamp { text-align: left; }
+      .wrap { padding: 20px 14px 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/">返回首页</a>
+    <header>
+      <div>
+        <h1>X 时间线美股与宏观赔率报告</h1>
+        <div class="subtitle">基于 X 首页/关注流、@aleabitoreddit、@LinQingV、@qinbafrank 近期内容，以及关键推文详情页全文。赔率排序使用统一基本面尺子，偏研究导航，不构成投资建议。</div>
+      </div>
+      <div class="stamp">
+        采样时间：2026-05-31<br />
+        X 原始抓取：76 条<br />
+        财务数据：Yahoo Finance
+      </div>
+    </header>
+
+    <div class="grid cols-4">
+      <section class="kpi">
+        <div class="label">本轮 X 观察</div>
+        <div class="value">76 条</div>
+        <div class="note">首页、关注流和三位指定博主的近期样本。</div>
+      </section>
+      <section class="kpi">
+        <div class="label">关键长推全文</div>
+        <div class="value">16 篇</div>
+        <div class="note">补充 AI PC、光互连、存储、太空、无人机等主线。</div>
+      </section>
+      <section class="kpi">
+        <div class="label">美股/ADR 候选</div>
+        <div class="value">44 个</div>
+        <div class="note">只纳入明确出现或被主题直接点名的标的。</div>
+      </section>
+      <section class="kpi">
+        <div class="label">最高频主题</div>
+        <div class="value">存储 / HBM / LTA</div>
+        <div class="note">AI 算力链从 GPU 外溢到 CPU、光和存储。</div>
+      </section>
+    </div>
+
+    <div class="grid cols-2">
+      <section>
+        <h2>大家在讨论什么</h2>
+        <div id="themeChart" class="chart"></div>
+      </section>
+      <section>
+        <h2>美股 Ticker 热度</h2>
+        <div id="heatChart" class="chart"></div>
+      </section>
+    </div>
+
+    <div class="grid cols-2">
+      <section>
+        <h2>赔率排名 Top 24</h2>
+        <div id="rankChart" class="chart"></div>
+      </section>
+      <section>
+        <h2>增长 vs 估值</h2>
+        <div id="scatterChart" class="chart"></div>
+      </section>
+    </div>
+
+    <div class="grid cols-2">
+      <section>
+        <h2>Top 6 因子雷达</h2>
+        <div id="radarChart" class="chart"></div>
+      </section>
+      <section>
+        <h2>宏观脉络</h2>
+        <div class="notes">
+          <p class="note">AI 算力链讨论从 GPU 外溢到 CPU、AI PC、光互连、存储 LTA、先进封装和数据中心互连，核心问题是供给瓶颈和利润池迁移。</p>
+          <p class="note">宏观讨论集中在美伊/霍尔木兹/油价、贸易限制与产业政策、以及“油价/通胀/美元/利率是否足以构成美股大顶”的争论。</p>
+          <p class="note">小盘主题里，太空经济和无人机国防的订单/政策催化很热，但大多数仍是高波动、盈利验证不足的赔率票。</p>
+        </div>
+      </section>
+    </div>
+
+    <section>
+      <h2>按基本面赔率排序的核心观察</h2>
+      <div class="grid cols-4">
+            <article class="pick">
+              <div class="pick-head"><a href="https://finance.yahoo.com/quote/SNDK" target="_blank" rel="noreferrer">SNDK</a><strong>71.8</strong></div>
+              <p>存储 LTA/供需紧缺叙事最强；收入增速 251.0%，经营利润率 70.0%，EV/Sales 18.8。核心风险是周期回落。</p>
+              <div class="chips"><span>增长 100</span> <span>盈利 78</span> <span>估值 91</span> <span>FCF 61</span></div>
+            </article>
+
+
+            <article class="pick">
+              <div class="pick-head"><a href="https://finance.yahoo.com/quote/CRDO" target="_blank" rel="noreferrer">CRDO</a><strong>69.2</strong></div>
+              <p>AI 数据中心连接链，兑现窗口从 1.6T/LPO/NPO 到 CPO；增速 201.5%，EV/Sales 39.6，需要验证订单延续。</p>
+              <div class="chips"><span>增长 100</span> <span>盈利 76</span> <span>估值 75</span> <span>FCF 43</span></div>
+            </article>
+
+
+            <article class="pick">
+              <div class="pick-head"><a href="https://finance.yahoo.com/quote/MU" target="_blank" rel="noreferrer">MU</a><strong>63.0</strong></div>
+              <p>存储 LTA/供需紧缺叙事最强；收入增速 196.3%，经营利润率 67.6%，EV/Sales 18.8。核心风险是周期回落。</p>
+              <div class="chips"><span>增长 100</span> <span>盈利 81</span> <span>估值 89</span> <span>FCF 41</span></div>
+            </article>
+
+
+            <article class="pick">
+              <div class="pick-head"><a href="https://finance.yahoo.com/quote/ZS" target="_blank" rel="noreferrer">ZS</a><strong>62.7</strong></div>
+              <p>AI 软件里偏受益的安全/数据层；增速 25.4%，FCF yield 4.9%，市场在重估 AI 对软件的影响。</p>
+              <div class="chips"><span>增长 43</span> <span>盈利 67</span> <span>估值 77</span> <span>FCF 100</span></div>
+            </article>
+
+
+            <article class="pick">
+              <div class="pick-head"><a href="https://finance.yahoo.com/quote/NVDA" target="_blank" rel="noreferrer">NVDA</a><strong>58.7</strong></div>
+              <p>AI PC/CPU 主线；主题热度高，基本面强弱分化。当前增速 85.2%，经营利润率 65.6%，需看估值和份额变化。</p>
+              <div class="chips"><span>增长 68</span> <span>盈利 88</span> <span>估值 80</span> <span>FCF 64</span></div>
+            </article>
+
+
+            <article class="pick">
+              <div class="pick-head"><a href="https://finance.yahoo.com/quote/ALAB" target="_blank" rel="noreferrer">ALAB</a><strong>56.5</strong></div>
+              <p>AI 数据中心连接链，兑现窗口从 1.6T/LPO/NPO 到 CPO；增速 93.4%，EV/Sales 57.5，需要验证订单延续。</p>
+              <div class="chips"><span>增长 75</span> <span>盈利 80</span> <span>估值 43</span> <span>FCF 46</span></div>
+            </article>
+
+
+            <article class="pick">
+              <div class="pick-head"><a href="https://finance.yahoo.com/quote/MDB" target="_blank" rel="noreferrer">MDB</a><strong>55.5</strong></div>
+              <p>AI 软件里偏受益的安全/数据层；增速 25.2%，FCF yield 1.9%，市场在重估 AI 对软件的影响。</p>
+              <div class="chips"><span>增长 41</span> <span>盈利 57</span> <span>估值 64</span> <span>FCF 82</span></div>
+            </article>
+
+
+            <article class="pick">
+              <div class="pick-head"><a href="https://finance.yahoo.com/quote/WDC" target="_blank" rel="noreferrer">WDC</a><strong>54.4</strong></div>
+              <p>存储 LTA/供需紧缺叙事最强；收入增速 45.5%，经营利润率 37.0%，EV/Sales 15.4。核心风险是周期回落。</p>
+              <div class="chips"><span>增长 59</span> <span>盈利 68</span> <span>估值 68</span> <span>FCF 68</span></div>
+            </article>
+            </div>
+    </section>
+
+    <section>
+      <h2>非美股但讨论很热</h2>
+      <ul><li><strong>SIVE</strong>：Serenity 多次讨论的 CPO/光源小盘股，非美主板。</li>
+<li><strong>RPI</strong>：Raspberry Pi，欧洲 AI 硬件需求叙事，非美股。</li>
+<li><strong>SOI/SLOIF</strong>：Soitec / SOI substrate，CPO 上游，非美主板/OTC。</li>
+<li><strong>XFAB</strong>：SiC/GaN 代工 + 光子学关键基础设施，欧洲上市。</li>
+<li><strong>LPK/IQE</strong>：玻璃芯基板/化合物半导体供应链，非美主板。</li></ul>
+    </section>
+
+    <section>
+      <h2>完整美股/ADR 排序表</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Ticker</th><th>赔率分</th><th>风险带</th><th>主题</th><th>市值</th><th>EV/Sales</th><th>收入增速</th><th>经营利润率</th><th>FCF Yield</th><th>结论与来源</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="rank">1</td>
+              <td><a href="https://finance.yahoo.com/quote/SNDK" target="_blank" rel="noreferrer"><strong>SNDK</strong></a><div class="muted">Sandisk Corporation</div></td>
+              <td>71.8<div class="bar-mini"><span style="width:71.8%"></span></div></td>
+              <td>成长/质量</td>
+              <td>NAND/LTA</td>
+              <td>$251.0B</td>
+              <td>18.8</td>
+              <td>251.0%</td>
+              <td>70.0%</td>
+              <td>0.9%</td>
+              <td>存储 LTA/供需紧缺叙事最强；收入增速 251.0%，经营利润率 70.0%，EV/Sales 18.8。核心风险是周期回落。<div class="source-links"><a href="https://x.com/TradexWhisperer/status/2020254720837959683" target="_blank" rel="noreferrer">home_for_you</a> · <a href="https://x.com/qinbafrank/status/2059441751040147485" target="_blank" rel="noreferrer">profile_qinbafrank</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">2</td>
+              <td><a href="https://finance.yahoo.com/quote/CRDO" target="_blank" rel="noreferrer"><strong>CRDO</strong></a><div class="muted">Credo Technology Group Holding </div></td>
+              <td>69.2<div class="bar-mini"><span style="width:69.2%"></span></div></td>
+              <td>成长/质量</td>
+              <td>datacenter interconnect</td>
+              <td>$43.5B</td>
+              <td>39.6</td>
+              <td>201.5%</td>
+              <td>36.8%</td>
+              <td>0.4%</td>
+              <td>AI 数据中心连接链，兑现窗口从 1.6T/LPO/NPO 到 CPO；增速 201.5%，EV/Sales 39.6，需要验证订单延续。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060037239120511305" target="_blank" rel="noreferrer">profile_qinbafrank</a> · <a href="https://x.com/qinbafrank/status/2060037239120511305" target="_blank" rel="noreferrer">full_mrvl_datacenter</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">3</td>
+              <td><a href="https://finance.yahoo.com/quote/MU" target="_blank" rel="noreferrer"><strong>MU</strong></a><div class="muted">Micron Technology, Inc.</div></td>
+              <td>63.0<div class="bar-mini"><span style="width:63.0%"></span></div></td>
+              <td>成长/质量</td>
+              <td>memory/HBM/LTA</td>
+              <td>$1.10T</td>
+              <td>18.8</td>
+              <td>196.3%</td>
+              <td>67.6%</td>
+              <td>0.3%</td>
+              <td>存储 LTA/供需紧缺叙事最强；收入增速 196.3%，经营利润率 67.6%，EV/Sales 18.8。核心风险是周期回落。<div class="source-links"><a href="https://x.com/TradexWhisperer/status/2020254720837959683" target="_blank" rel="noreferrer">home_for_you</a> · <a href="https://x.com/LinQingV/status/2055863087094501738" target="_blank" rel="noreferrer">profile_LinQingV</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">4</td>
+              <td><a href="https://finance.yahoo.com/quote/ZS" target="_blank" rel="noreferrer"><strong>ZS</strong></a><div class="muted">Zscaler, Inc.</div></td>
+              <td>62.7<div class="bar-mini"><span style="width:62.7%"></span></div></td>
+              <td>成长验证</td>
+              <td>AI security</td>
+              <td>$22.6B</td>
+              <td>6.6</td>
+              <td>25.4%</td>
+              <td>-3.3%</td>
+              <td>4.9%</td>
+              <td>AI 软件里偏受益的安全/数据层；增速 25.4%，FCF yield 4.9%，市场在重估 AI 对软件的影响。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060215034882785479" target="_blank" rel="noreferrer">full_ai_security</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">5</td>
+              <td><a href="https://finance.yahoo.com/quote/NVDA" target="_blank" rel="noreferrer"><strong>NVDA</strong></a><div class="muted">NVIDIA Corporation</div></td>
+              <td>58.7<div class="bar-mini"><span style="width:58.7%"></span></div></td>
+              <td>成长/质量</td>
+              <td>AI PC/CPU; CPO ecosystem</td>
+              <td>$5.11T</td>
+              <td>20.0</td>
+              <td>85.2%</td>
+              <td>65.6%</td>
+              <td>0.9%</td>
+              <td>AI PC/CPU 主线；主题热度高，基本面强弱分化。当前增速 85.2%，经营利润率 65.6%，需看估值和份额变化。<div class="source-links"><a href="https://x.com/aleabitoreddit/status/2059974528768659756" target="_blank" rel="noreferrer">profile_aleabitoreddit</a> · <a href="https://x.com/aleabitoreddit/status/2059965358455619764" target="_blank" rel="noreferrer">profile_aleabitoreddit</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">6</td>
+              <td><a href="https://finance.yahoo.com/quote/ALAB" target="_blank" rel="noreferrer"><strong>ALAB</strong></a><div class="muted">Astera Labs, Inc.</div></td>
+              <td>56.5<div class="bar-mini"><span style="width:56.5%"></span></div></td>
+              <td>投机</td>
+              <td>datacenter connectivity</td>
+              <td>$58.8B</td>
+              <td>57.5</td>
+              <td>93.4%</td>
+              <td>20.1%</td>
+              <td>0.4%</td>
+              <td>AI 数据中心连接链，兑现窗口从 1.6T/LPO/NPO 到 CPO；增速 93.4%，EV/Sales 57.5，需要验证订单延续。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060037239120511305" target="_blank" rel="noreferrer">full_mrvl_datacenter</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">7</td>
+              <td><a href="https://finance.yahoo.com/quote/MDB" target="_blank" rel="noreferrer"><strong>MDB</strong></a><div class="muted">MongoDB, Inc.</div></td>
+              <td>55.5<div class="bar-mini"><span style="width:55.5%"></span></div></td>
+              <td>成长验证</td>
+              <td>AI data layer</td>
+              <td>$27.0B</td>
+              <td>9.5</td>
+              <td>25.2%</td>
+              <td>-3.6%</td>
+              <td>1.9%</td>
+              <td>AI 软件里偏受益的安全/数据层；增速 25.2%，FCF yield 1.9%，市场在重估 AI 对软件的影响。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060215034882785479" target="_blank" rel="noreferrer">full_ai_security</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">8</td>
+              <td><a href="https://finance.yahoo.com/quote/WDC" target="_blank" rel="noreferrer"><strong>WDC</strong></a><div class="muted">Western Digital Corporation</div></td>
+              <td>54.4<div class="bar-mini"><span style="width:54.4%"></span></div></td>
+              <td>成长/质量</td>
+              <td>storage/NAND peer</td>
+              <td>$183.1B</td>
+              <td>15.4</td>
+              <td>45.5%</td>
+              <td>37.0%</td>
+              <td>1.1%</td>
+              <td>存储 LTA/供需紧缺叙事最强；收入增速 45.5%，经营利润率 37.0%，EV/Sales 15.4。核心风险是周期回落。<div class="source-links">n/a</div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">9</td>
+              <td><a href="https://finance.yahoo.com/quote/LITE" target="_blank" rel="noreferrer"><strong>LITE</strong></a><div class="muted">Lumentum Holdings Inc.</div></td>
+              <td>53.5<div class="bar-mini"><span style="width:53.5%"></span></div></td>
+              <td>成长/质量</td>
+              <td>CPO lasers</td>
+              <td>$66.5B</td>
+              <td>24.7</td>
+              <td>90.1%</td>
+              <td>21.8%</td>
+              <td>0.1%</td>
+              <td>AI 数据中心连接链，兑现窗口从 1.6T/LPO/NPO 到 CPO；增速 90.1%，EV/Sales 24.7，需要验证订单延续。<div class="source-links"><a href="https://x.com/aleabitoreddit/status/2060002002994971046" target="_blank" rel="noreferrer">profile_aleabitoreddit</a> · <a href="https://x.com/qinbafrank/status/2060560681984991697" target="_blank" rel="noreferrer">full_optical_interconnect</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">10</td>
+              <td><a href="https://finance.yahoo.com/quote/AVAV" target="_blank" rel="noreferrer"><strong>AVAV</strong></a><div class="muted">AeroVironment, Inc.</div></td>
+              <td>51.7<div class="bar-mini"><span style="width:51.7%"></span></div></td>
+              <td>成长验证</td>
+              <td>drone policy</td>
+              <td>$10.5B</td>
+              <td>6.5</td>
+              <td>143.4%</td>
+              <td>-5.1%</td>
+              <td>-2.9%</td>
+              <td>无人机政策/国防国产化催化；增速 143.4%，赔率来自订单弹性，风险来自小盘波动和盈利质量。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060177357386957039" target="_blank" rel="noreferrer">full_drone_policy</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">11</td>
+              <td><a href="https://finance.yahoo.com/quote/FTNT" target="_blank" rel="noreferrer"><strong>FTNT</strong></a><div class="muted">Fortinet, Inc.</div></td>
+              <td>50.5<div class="bar-mini"><span style="width:50.5%"></span></div></td>
+              <td>成长/质量</td>
+              <td>AI security</td>
+              <td>$101.1B</td>
+              <td>13.8</td>
+              <td>20.1%</td>
+              <td>31.3%</td>
+              <td>1.8%</td>
+              <td>AI 软件里偏受益的安全/数据层；增速 20.1%，FCF yield 1.8%，市场在重估 AI 对软件的影响。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060215034882785479" target="_blank" rel="noreferrer">full_ai_security</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">12</td>
+              <td><a href="https://finance.yahoo.com/quote/DELL" target="_blank" rel="noreferrer"><strong>DELL</strong></a><div class="muted">Dell Technologies Inc.</div></td>
+              <td>49.0<div class="bar-mini"><span style="width:49.0%"></span></div></td>
+              <td>成长/质量</td>
+              <td>AI infrastructure integrator</td>
+              <td>$273.4B</td>
+              <td>2.2</td>
+              <td>87.5%</td>
+              <td>8.3%</td>
+              <td>-0.0%</td>
+              <td>AI PC/CPU 主线；主题热度高，基本面强弱分化。当前增速 87.5%，经营利润率 8.3%，需看估值和份额变化。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060253500802847116" target="_blank" rel="noreferrer">profile_qinbafrank</a> · <a href="https://x.com/qinbafrank/status/2060253500802847116" target="_blank" rel="noreferrer">full_dell_cpu</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">13</td>
+              <td><a href="https://finance.yahoo.com/quote/LUNR" target="_blank" rel="noreferrer"><strong>LUNR</strong></a><div class="muted">Intuitive Machines, Inc.</div></td>
+              <td>48.1<div class="bar-mini"><span style="width:48.1%"></span></div></td>
+              <td>成长验证</td>
+              <td>space economy</td>
+              <td>$7.0B</td>
+              <td>24.9</td>
+              <td>198.7%</td>
+              <td>-10.3%</td>
+              <td>-0.5%</td>
+              <td>太空经济从概念走向订单/基础设施验证；增速 198.7%，但多数仍在盈利验证阶段。<div class="source-links"><a href="https://x.com/qinbafrank/status/2059280701376389577" target="_blank" rel="noreferrer">profile_qinbafrank</a> · <a href="https://x.com/qinbafrank/status/2059280701376389577" target="_blank" rel="noreferrer">full_space_economy</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">14</td>
+              <td><a href="https://finance.yahoo.com/quote/AMD" target="_blank" rel="noreferrer"><strong>AMD</strong></a><div class="muted">Advanced Micro Devices, Inc.</div></td>
+              <td>47.6<div class="bar-mini"><span style="width:47.6%"></span></div></td>
+              <td>成长/质量</td>
+              <td>AI PC/CPU</td>
+              <td>$841.6B</td>
+              <td>22.2</td>
+              <td>37.8%</td>
+              <td>14.4%</td>
+              <td>0.9%</td>
+              <td>AI PC/CPU 主线；主题热度高，基本面强弱分化。当前增速 37.8%，经营利润率 14.4%，需看估值和份额变化。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060578879170031865" target="_blank" rel="noreferrer">profile_qinbafrank</a> · <a href="https://x.com/qinbafrank/status/2060253500802847116" target="_blank" rel="noreferrer">profile_qinbafrank</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">15</td>
+              <td><a href="https://finance.yahoo.com/quote/SNOW" target="_blank" rel="noreferrer"><strong>SNOW</strong></a><div class="muted">Snowflake Inc.</div></td>
+              <td>46.7<div class="bar-mini"><span style="width:46.7%"></span></div></td>
+              <td>成长验证</td>
+              <td>AI data cloud</td>
+              <td>$88.6B</td>
+              <td>17.6</td>
+              <td>33.5%</td>
+              <td>-22.2%</td>
+              <td>2.0%</td>
+              <td>AI 软件里偏受益的安全/数据层；增速 33.5%，FCF yield 2.0%，市场在重估 AI 对软件的影响。<div class="source-links">n/a</div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">16</td>
+              <td><a href="https://finance.yahoo.com/quote/NOK" target="_blank" rel="noreferrer"><strong>NOK</strong></a><div class="muted">Nokia Corporation Sponsored</div></td>
+              <td>45.2<div class="bar-mini"><span style="width:45.2%"></span></div></td>
+              <td>价值/再定价</td>
+              <td>AI-RAN/optical/edge AI</td>
+              <td>$82.8B</td>
+              <td>4.0</td>
+              <td>2.4%</td>
+              <td>5.3%</td>
+              <td>1.9%</td>
+              <td>AI-RAN/optical/edge AI；增速 2.4%，经营利润率 5.3%，EV/Sales 4.0。<div class="source-links"><a href="https://x.com/qinbafrank/status/2059170555958608081" target="_blank" rel="noreferrer">profile_qinbafrank</a> · <a href="https://x.com/qinbafrank/status/2060560681984991697" target="_blank" rel="noreferrer">full_optical_interconnect</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">17</td>
+              <td><a href="https://finance.yahoo.com/quote/BB" target="_blank" rel="noreferrer"><strong>BB</strong></a><div class="muted">BlackBerry Limited</div></td>
+              <td>44.9<div class="bar-mini"><span style="width:44.9%"></span></div></td>
+              <td>成长/质量</td>
+              <td>robotics/embedded security</td>
+              <td>$5.3B</td>
+              <td>9.4</td>
+              <td>10.1%</td>
+              <td>17.4%</td>
+              <td>0.8%</td>
+              <td>AI 软件里偏受益的安全/数据层；增速 10.1%，FCF yield 0.8%，市场在重估 AI 对软件的影响。<div class="source-links"><a href="https://x.com/qinbafrank/status/2059802180379656378" target="_blank" rel="noreferrer">profile_qinbafrank</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">18</td>
+              <td><a href="https://finance.yahoo.com/quote/KTOS" target="_blank" rel="noreferrer"><strong>KTOS</strong></a><div class="muted">Kratos Defense &amp; Security Solut</div></td>
+              <td>44.3<div class="bar-mini"><span style="width:44.3%"></span></div></td>
+              <td>成长/质量</td>
+              <td>drone policy</td>
+              <td>$12.0B</td>
+              <td>7.6</td>
+              <td>22.6%</td>
+              <td>1.8%</td>
+              <td>-0.9%</td>
+              <td>无人机政策/国防国产化催化；增速 22.6%，赔率来自订单弹性，风险来自小盘波动和盈利质量。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060177357386957039" target="_blank" rel="noreferrer">full_drone_policy</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">19</td>
+              <td><a href="https://finance.yahoo.com/quote/MRVL" target="_blank" rel="noreferrer"><strong>MRVL</strong></a><div class="muted">Marvell Technology, Inc.</div></td>
+              <td>44.1<div class="bar-mini"><span style="width:44.1%"></span></div></td>
+              <td>成长/质量</td>
+              <td>datacenter interconnect/custom silicon</td>
+              <td>$179.5B</td>
+              <td>20.7</td>
+              <td>27.6%</td>
+              <td>14.5%</td>
+              <td>1.3%</td>
+              <td>AI 数据中心连接链，兑现窗口从 1.6T/LPO/NPO 到 CPO；增速 27.6%，EV/Sales 20.7，需要验证订单延续。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060037239120511305" target="_blank" rel="noreferrer">profile_qinbafrank</a> · <a href="https://x.com/qinbafrank/status/2060560681984991697" target="_blank" rel="noreferrer">full_optical_interconnect</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">20</td>
+              <td><a href="https://finance.yahoo.com/quote/POET" target="_blank" rel="noreferrer"><strong>POET</strong></a><div class="muted">POET Technologies Inc.</div></td>
+              <td>43.5<div class="bar-mini"><span style="width:43.5%"></span></div></td>
+              <td>投机</td>
+              <td>CPO/light source ecosystem</td>
+              <td>$2.1B</td>
+              <td>1676.5</td>
+              <td>1075.3%</td>
+              <td>-4174.4%</td>
+              <td>3.6%</td>
+              <td>CPO/light source ecosystem；增速 1075.3%，经营利润率 -4174.4%，EV/Sales 1676.5。<div class="source-links"><a href="https://x.com/aleabitoreddit/status/2060002002994971046" target="_blank" rel="noreferrer">full_sive_cpo</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">21</td>
+              <td><a href="https://finance.yahoo.com/quote/HOOD" target="_blank" rel="noreferrer"><strong>HOOD</strong></a><div class="muted">Robinhood Markets, Inc.</div></td>
+              <td>43.5<div class="bar-mini"><span style="width:43.5%"></span></div></td>
+              <td>成长/质量</td>
+              <td>brokerage/crypto/accounts</td>
+              <td>$84.9B</td>
+              <td>17.3</td>
+              <td>15.1%</td>
+              <td>38.5%</td>
+              <td>0.0%</td>
+              <td>brokerage/crypto/accounts；增速 15.1%，经营利润率 38.5%，EV/Sales 17.3。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060388312033182068" target="_blank" rel="noreferrer">profile_qinbafrank</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">22</td>
+              <td><a href="https://finance.yahoo.com/quote/AAOI" target="_blank" rel="noreferrer"><strong>AAOI</strong></a><div class="muted">Applied Optoelectronics, Inc.</div></td>
+              <td>43.0<div class="bar-mini"><span style="width:43.0%"></span></div></td>
+              <td>成长验证</td>
+              <td>optical modules</td>
+              <td>$12.7B</td>
+              <td>24.8</td>
+              <td>51.4%</td>
+              <td>-8.6%</td>
+              <td>-3.5%</td>
+              <td>AI 数据中心连接链，兑现窗口从 1.6T/LPO/NPO 到 CPO；增速 51.4%，EV/Sales 24.8，需要验证订单延续。<div class="source-links"><a href="https://x.com/aleabitoreddit/status/2059989579919401449" target="_blank" rel="noreferrer">profile_aleabitoreddit</a> · <a href="https://x.com/qinbafrank/status/2060560681984991697" target="_blank" rel="noreferrer">full_optical_interconnect</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">23</td>
+              <td><a href="https://finance.yahoo.com/quote/NET" target="_blank" rel="noreferrer"><strong>NET</strong></a><div class="muted">Cloudflare, Inc.</div></td>
+              <td>42.4<div class="bar-mini"><span style="width:42.4%"></span></div></td>
+              <td>成长验证</td>
+              <td>AI security</td>
+              <td>$85.5B</td>
+              <td>36.4</td>
+              <td>33.5%</td>
+              <td>-9.7%</td>
+              <td>0.9%</td>
+              <td>AI 软件里偏受益的安全/数据层；增速 33.5%，FCF yield 0.9%，市场在重估 AI 对软件的影响。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060215034882785479" target="_blank" rel="noreferrer">full_ai_security</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">24</td>
+              <td><a href="https://finance.yahoo.com/quote/JBL" target="_blank" rel="noreferrer"><strong>JBL</strong></a><div class="muted">Jabil Inc.</div></td>
+              <td>42.3<div class="bar-mini"><span style="width:42.3%"></span></div></td>
+              <td>成长/质量</td>
+              <td>optical transceiver manufacturing</td>
+              <td>$38.5B</td>
+              <td>1.3</td>
+              <td>23.1%</td>
+              <td>4.7%</td>
+              <td>3.1%</td>
+              <td>optical transceiver manufacturing；增速 23.1%，经营利润率 4.7%，EV/Sales 1.3。<div class="source-links"><a href="https://x.com/aleabitoreddit/status/2060002002994971046" target="_blank" rel="noreferrer">full_sive_cpo</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">25</td>
+              <td><a href="https://finance.yahoo.com/quote/ONDS" target="_blank" rel="noreferrer"><strong>ONDS</strong></a><div class="muted">Ondas Inc</div></td>
+              <td>41.5<div class="bar-mini"><span style="width:41.5%"></span></div></td>
+              <td>投机</td>
+              <td>drone policy</td>
+              <td>$6.6B</td>
+              <td>52.7</td>
+              <td>1079.9%</td>
+              <td>-85.1%</td>
+              <td>-0.2%</td>
+              <td>无人机政策/国防国产化催化；增速 1079.9%，赔率来自订单弹性，风险来自小盘波动和盈利质量。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060177357386957039" target="_blank" rel="noreferrer">full_drone_policy</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">26</td>
+              <td><a href="https://finance.yahoo.com/quote/GFS" target="_blank" rel="noreferrer"><strong>GFS</strong></a><div class="muted">GlobalFoundries Inc.</div></td>
+              <td>40.2<div class="bar-mini"><span style="width:40.2%"></span></div></td>
+              <td>价值/再定价</td>
+              <td>foundry/CPO</td>
+              <td>$43.9B</td>
+              <td>6.2</td>
+              <td>3.1%</td>
+              <td>11.0%</td>
+              <td>2.7%</td>
+              <td>foundry/CPO；增速 3.1%，经营利润率 11.0%，EV/Sales 6.2。<div class="source-links"><a href="https://x.com/aleabitoreddit/status/2060002002994971046" target="_blank" rel="noreferrer">full_sive_cpo</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">27</td>
+              <td><a href="https://finance.yahoo.com/quote/RCAT" target="_blank" rel="noreferrer"><strong>RCAT</strong></a><div class="muted">Red Cat Holdings, Inc.</div></td>
+              <td>39.8<div class="bar-mini"><span style="width:39.8%"></span></div></td>
+              <td>投机</td>
+              <td>drone policy</td>
+              <td>$2.2B</td>
+              <td>30.4</td>
+              <td>849.1%</td>
+              <td>-176.5%</td>
+              <td>-4.0%</td>
+              <td>无人机政策/国防国产化催化；增速 849.1%，赔率来自订单弹性，风险来自小盘波动和盈利质量。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060177357386957039" target="_blank" rel="noreferrer">full_drone_policy</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">28</td>
+              <td><a href="https://finance.yahoo.com/quote/AVGO" target="_blank" rel="noreferrer"><strong>AVGO</strong></a><div class="muted">Broadcom Inc.</div></td>
+              <td>39.7<div class="bar-mini"><span style="width:39.7%"></span></div></td>
+              <td>成长/质量</td>
+              <td>CPO switching/custom silicon</td>
+              <td>$2.12T</td>
+              <td>31.7</td>
+              <td>29.5%</td>
+              <td>44.9%</td>
+              <td>1.2%</td>
+              <td>AI 数据中心连接链，兑现窗口从 1.6T/LPO/NPO 到 CPO；增速 29.5%，EV/Sales 31.7，需要验证订单延续。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060560681984991697" target="_blank" rel="noreferrer">full_optical_interconnect</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">29</td>
+              <td><a href="https://finance.yahoo.com/quote/CRWD" target="_blank" rel="noreferrer"><strong>CRWD</strong></a><div class="muted">CrowdStrike Holdings, Inc.</div></td>
+              <td>39.7<div class="bar-mini"><span style="width:39.7%"></span></div></td>
+              <td>成长/质量</td>
+              <td>AI security</td>
+              <td>$186.1B</td>
+              <td>37.6</td>
+              <td>23.3%</td>
+              <td>1.0%</td>
+              <td>0.9%</td>
+              <td>AI 软件里偏受益的安全/数据层；增速 23.3%，FCF yield 0.9%，市场在重估 AI 对软件的影响。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060215034882785479" target="_blank" rel="noreferrer">full_ai_security</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">30</td>
+              <td><a href="https://finance.yahoo.com/quote/IBM" target="_blank" rel="noreferrer"><strong>IBM</strong></a><div class="muted">International Business Machines</div></td>
+              <td>39.7<div class="bar-mini"><span style="width:39.7%"></span></div></td>
+              <td>价值/再定价</td>
+              <td>quantum/national capitalism</td>
+              <td>$279.9B</td>
+              <td>4.9</td>
+              <td>9.5%</td>
+              <td>13.8%</td>
+              <td>4.7%</td>
+              <td>quantum/national capitalism；增速 9.5%，经营利润率 13.8%，EV/Sales 4.9。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060177357386957039" target="_blank" rel="noreferrer">full_drone_policy</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">31</td>
+              <td><a href="https://finance.yahoo.com/quote/PANW" target="_blank" rel="noreferrer"><strong>PANW</strong></a><div class="muted">Palo Alto Networks, Inc.</div></td>
+              <td>38.9<div class="bar-mini"><span style="width:38.9%"></span></div></td>
+              <td>成长/质量</td>
+              <td>AI security</td>
+              <td>$228.5B</td>
+              <td>22.8</td>
+              <td>14.9%</td>
+              <td>15.5%</td>
+              <td>1.3%</td>
+              <td>AI 软件里偏受益的安全/数据层；增速 14.9%，FCF yield 1.3%，市场在重估 AI 对软件的影响。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060215034882785479" target="_blank" rel="noreferrer">full_ai_security</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">32</td>
+              <td><a href="https://finance.yahoo.com/quote/TSEM" target="_blank" rel="noreferrer"><strong>TSEM</strong></a><div class="muted">Tower Semiconductor Ltd.</div></td>
+              <td>38.0<div class="bar-mini"><span style="width:38.0%"></span></div></td>
+              <td>成长/质量</td>
+              <td>semiconductor foundry</td>
+              <td>$30.4B</td>
+              <td>16.9</td>
+              <td>15.5%</td>
+              <td>15.6%</td>
+              <td>0.4%</td>
+              <td>semiconductor foundry；增速 15.5%，经营利润率 15.6%，EV/Sales 16.9。<div class="source-links"><a href="https://x.com/aleabitoreddit/status/2059989579919401449" target="_blank" rel="noreferrer">profile_aleabitoreddit</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">33</td>
+              <td><a href="https://finance.yahoo.com/quote/MSFT" target="_blank" rel="noreferrer"><strong>MSFT</strong></a><div class="muted">Microsoft Corporation</div></td>
+              <td>37.5<div class="bar-mini"><span style="width:37.5%"></span></div></td>
+              <td>成长/质量</td>
+              <td>AI PC/Windows ecosystem</td>
+              <td>$3.34T</td>
+              <td>10.7</td>
+              <td>18.3%</td>
+              <td>46.3%</td>
+              <td>1.1%</td>
+              <td>AI PC/CPU 主线；主题热度高，基本面强弱分化。当前增速 18.3%，经营利润率 46.3%，需看估值和份额变化。<div class="source-links"><a href="https://x.com/BrianRoemmele/status/2060870313018335502" target="_blank" rel="noreferrer">home_for_you</a> · <a href="https://x.com/qinbafrank/status/2060578879170031865" target="_blank" rel="noreferrer">profile_qinbafrank</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">34</td>
+              <td><a href="https://finance.yahoo.com/quote/ARM" target="_blank" rel="noreferrer"><strong>ARM</strong></a><div class="muted">Arm Holdings plc</div></td>
+              <td>34.2<div class="bar-mini"><span style="width:34.2%"></span></div></td>
+              <td>投机</td>
+              <td>AI PC/CPU</td>
+              <td>$377.3B</td>
+              <td>76.1</td>
+              <td>20.1%</td>
+              <td>29.5%</td>
+              <td>0.2%</td>
+              <td>AI PC/CPU 主线；主题热度高，基本面强弱分化。当前增速 20.1%，经营利润率 29.5%，需看估值和份额变化。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060578879170031865" target="_blank" rel="noreferrer">profile_qinbafrank</a> · <a href="https://x.com/qinbafrank/status/2060253500802847116" target="_blank" rel="noreferrer">profile_qinbafrank</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">35</td>
+              <td><a href="https://finance.yahoo.com/quote/UMAC" target="_blank" rel="noreferrer"><strong>UMAC</strong></a><div class="muted">Unusual Machines, Inc.</div></td>
+              <td>34.2<div class="bar-mini"><span style="width:34.2%"></span></div></td>
+              <td>投机</td>
+              <td>drone policy</td>
+              <td>$1.5B</td>
+              <td>71.8</td>
+              <td>296.4%</td>
+              <td>-89.7%</td>
+              <td>-2.2%</td>
+              <td>无人机政策/国防国产化催化；增速 296.4%，赔率来自订单弹性，风险来自小盘波动和盈利质量。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060177357386957039" target="_blank" rel="noreferrer">full_drone_policy</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">36</td>
+              <td><a href="https://finance.yahoo.com/quote/RDW" target="_blank" rel="noreferrer"><strong>RDW</strong></a><div class="muted">Redwire Corporation</div></td>
+              <td>29.3<div class="bar-mini"><span style="width:29.3%"></span></div></td>
+              <td>投机</td>
+              <td>space economy</td>
+              <td>$4.9B</td>
+              <td>13.3</td>
+              <td>57.9%</td>
+              <td>-71.8%</td>
+              <td>-1.5%</td>
+              <td>太空经济从概念走向订单/基础设施验证；增速 57.9%，但多数仍在盈利验证阶段。<div class="source-links"><a href="https://x.com/qinbafrank/status/2059280701376389577" target="_blank" rel="noreferrer">profile_qinbafrank</a> · <a href="https://x.com/qinbafrank/status/2059280701376389577" target="_blank" rel="noreferrer">full_space_economy</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">37</td>
+              <td><a href="https://finance.yahoo.com/quote/RKLB" target="_blank" rel="noreferrer"><strong>RKLB</strong></a><div class="muted">Rocket Lab Corporation</div></td>
+              <td>28.6<div class="bar-mini"><span style="width:28.6%"></span></div></td>
+              <td>投机</td>
+              <td>space economy</td>
+              <td>$83.1B</td>
+              <td>120.4</td>
+              <td>63.5%</td>
+              <td>-22.4%</td>
+              <td>-0.3%</td>
+              <td>太空经济从概念走向订单/基础设施验证；增速 63.5%，但多数仍在盈利验证阶段。<div class="source-links"><a href="https://x.com/qinbafrank/status/2059431294740959592" target="_blank" rel="noreferrer">profile_qinbafrank</a> · <a href="https://x.com/qinbafrank/status/2059280701376389577" target="_blank" rel="noreferrer">profile_qinbafrank</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">38</td>
+              <td><a href="https://finance.yahoo.com/quote/KULR" target="_blank" rel="noreferrer"><strong>KULR</strong></a><div class="muted">KULR Technology Group, Inc.</div></td>
+              <td>27.8<div class="bar-mini"><span style="width:27.8%"></span></div></td>
+              <td>投机</td>
+              <td>drone batteries</td>
+              <td>$221.1M</td>
+              <td>11.8</td>
+              <td>97.9%</td>
+              <td>-152.4%</td>
+              <td>-10.6%</td>
+              <td>无人机政策/国防国产化催化；增速 97.9%，赔率来自订单弹性，风险来自小盘波动和盈利质量。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060177357386957039" target="_blank" rel="noreferrer">full_drone_policy</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">39</td>
+              <td><a href="https://finance.yahoo.com/quote/INTC" target="_blank" rel="noreferrer"><strong>INTC</strong></a><div class="muted">Intel Corporation</div></td>
+              <td>26.0<div class="bar-mini"><span style="width:26.0%"></span></div></td>
+              <td>成长/质量</td>
+              <td>CPU; advanced packaging</td>
+              <td>$576.4B</td>
+              <td>11.2</td>
+              <td>7.2%</td>
+              <td>6.9%</td>
+              <td>-1.4%</td>
+              <td>AI PC/CPU 主线；主题热度高，基本面强弱分化。当前增速 7.2%，经营利润率 6.9%，需看估值和份额变化。<div class="source-links"><a href="https://x.com/LinQingV/status/2057099159442989080" target="_blank" rel="noreferrer">profile_LinQingV</a> · <a href="https://x.com/LinQingV/status/2055450757328150937" target="_blank" rel="noreferrer">profile_LinQingV</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">40</td>
+              <td><a href="https://finance.yahoo.com/quote/PL" target="_blank" rel="noreferrer"><strong>PL</strong></a><div class="muted">Planet Labs PBC</div></td>
+              <td>25.1<div class="bar-mini"><span style="width:25.1%"></span></div></td>
+              <td>投机</td>
+              <td>space economy</td>
+              <td>$18.2B</td>
+              <td>56.9</td>
+              <td>41.1%</td>
+              <td>-30.4%</td>
+              <td>1.3%</td>
+              <td>太空经济从概念走向订单/基础设施验证；增速 41.1%，但多数仍在盈利验证阶段。<div class="source-links">n/a</div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">41</td>
+              <td><a href="https://finance.yahoo.com/quote/ASTS" target="_blank" rel="noreferrer"><strong>ASTS</strong></a><div class="muted">AST SpaceMobile, Inc.</div></td>
+              <td>19.1<div class="bar-mini"><span style="width:19.1%"></span></div></td>
+              <td>投机</td>
+              <td>space economy</td>
+              <td>$44.0B</td>
+              <td>405.3</td>
+              <td>1952.2%</td>
+              <td>-1014.0%</td>
+              <td>-3.2%</td>
+              <td>太空经济从概念走向订单/基础设施验证；增速 1952.2%，但多数仍在盈利验证阶段。<div class="source-links"><a href="https://x.com/qinbafrank/status/2059280701376389577" target="_blank" rel="noreferrer">profile_qinbafrank</a> · <a href="https://x.com/qinbafrank/status/2059280701376389577" target="_blank" rel="noreferrer">full_space_economy</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">42</td>
+              <td><a href="https://finance.yahoo.com/quote/KOPN" target="_blank" rel="noreferrer"><strong>KOPN</strong></a><div class="muted">Kopin Corporation</div></td>
+              <td>8.5<div class="bar-mini"><span style="width:8.5%"></span></div></td>
+              <td>投机</td>
+              <td>drone optics</td>
+              <td>$1.0B</td>
+              <td>25.0</td>
+              <td>0.1%</td>
+              <td>-56.7%</td>
+              <td>-4.0%</td>
+              <td>无人机政策/国防国产化催化；增速 0.1%，赔率来自订单弹性，风险来自小盘波动和盈利质量。<div class="source-links"><a href="https://x.com/qinbafrank/status/2060177357386957039" target="_blank" rel="noreferrer">full_drone_policy</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">43</td>
+              <td><a href="https://finance.yahoo.com/quote/WOLF" target="_blank" rel="noreferrer"><strong>WOLF</strong></a><div class="muted">Wolfspeed, Inc.</div></td>
+              <td>7.0<div class="bar-mini"><span style="width:7.0%"></span></div></td>
+              <td>投机</td>
+              <td>power semis</td>
+              <td>$2.9B</td>
+              <td>5.0</td>
+              <td>-19.0%</td>
+              <td>-72.0%</td>
+              <td>2.7%</td>
+              <td>power semis；增速 -19.0%，经营利润率 -72.0%，EV/Sales 5.0。<div class="source-links"><a href="https://x.com/aleabitoreddit/status/2059974528768659756" target="_blank" rel="noreferrer">full_xfab_power</a></div></td>
+            </tr>
+
+
+            <tr>
+              <td class="rank">44</td>
+              <td><a href="https://finance.yahoo.com/quote/NVTS" target="_blank" rel="noreferrer"><strong>NVTS</strong></a><div class="muted">Navitas Semiconductor Corporati</div></td>
+              <td>0.0<div class="bar-mini"><span style="width:0.0%"></span></div></td>
+              <td>投机</td>
+              <td>power semis</td>
+              <td>$6.3B</td>
+              <td>148.2</td>
+              <td>-38.7%</td>
+              <td>-317.7%</td>
+              <td>0.7%</td>
+              <td>power semis；增速 -38.7%，经营利润率 -317.7%，EV/Sales 148.2。<div class="source-links"><a href="https://x.com/aleabitoreddit/status/2059974528768659756" target="_blank" rel="noreferrer">profile_aleabitoreddit</a> · <a href="https://x.com/aleabitoreddit/status/2059974528768659756" target="_blank" rel="noreferrer">full_xfab_power</a></div></td>
+            </tr>
+            </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>评分口径与来源</h2>
+      <p class="foot">赔率分 = 增长 24% + 盈利质量 20% + 增长调整估值 18% + FCF 12% + 现金债务 9% + 市值非对称 7% + timeline 热度 5% - 风险惩罚。风险惩罚包括经营利润率过低、毛利过低、EV/Sales 极端、微盘和超大市值非对称不足。X 抓取时间：2026-05-31T07:52:46.876Z；财务数据时间：2026-05-31T08:01:35.649208+00:00；报告生成：2026-05-31 16:11。财务字段来自 Yahoo Finance/yfinance；每个 ticker 在表格中链接到 Yahoo Finance；X 来源链接保留在表格的“结论与来源”。</p>
+    </section>
+  </div>
+
+  <script id="report-data" type="application/json">{"themeRows": [{"theme": "存储 / HBM / LTA", "count": 15, "examples": [{"url": "https://x.com/LinQingV/status/2056719347725603102", "snippet": "Macro_Lin ｜ 市场观察员 @LinQingV · 5 月 19 日 长鑫存储的材料与耗材供应链全景 显示更多 105 158 557 14 万"}, {"url": "https://x.com/LinQingV/status/2056630439113269617", "snippet": "Macro_Lin ｜ 市场观察员 @LinQingV · 5 月 19 日 今天，长鑫的设备供应链全面爆发。 引用 Macro_Lin ｜ 市场观察员 @LinQingV · 5 月 18 日 长鑫存储扩产的设备供应链全景 91 13 155 13 万"}]}, {"theme": "AI PC / CPU", "count": 13, "examples": [{"url": "https://x.com/LinQingV/status/2057099159442989080", "snippet": "Macro_Lin ｜ 市场观察员 @LinQingV · 5 月 20 日 Tenstorrent 被 Intel 和 Qualcomm 同时接触，Bloomberg 报道估值 50 亿美金以上。 我对这家公司非常熟悉。他家 Wormhole 和 Blackhole 芯片里的 Tensix AI core 架构公开资料是同类公司里最多的，整个 AI sof"}, {"url": "https://x.com/LinQingV/status/2056537435044266367", "snippet": "Macro_Lin ｜ 市场观察员 @LinQingV · 5 月 19 日 高阶玻纤布和高阶电子铜箔都严重缺货。 引用 Jukan @COMPUTEX @jukan05 · 5 月 19 日 翻译自 英语 严重玻璃纤维短缺为台湾玻璃纤维制造商带来溢出效益 ・在英伟达 Rubin 平台于 2026 年下半年大规模生产之前，AI 服务器和高速度交换机正从现有的"}]}, {"theme": "数据中心互连 / ASIC", "count": 13, "examples": [{"url": "https://x.com/qinbafrank/status/2060560681984991697", "snippet": "qinbafrank @qinbafrank · 5 月 30 日 最近光互连板块调整比较多，其实近期对光互连洞察最深入的就是月中伯恩斯坦这份数据中心的连接之战，这份报告最核心的其实是光互连领域的投资节奏。 1、AI 显示更多 引用 qinbafrank @qinbafrank · 5 月 18 日 文章 Bernstein 最新深度研报：AI 数据中心的连"}, {"url": "https://x.com/qinbafrank/status/2060037239120511305", "snippet": "qinbafrank @qinbafrank · 5月29日 “我们的数据中心业务燃爆了”，“订单异常强劲”，这是MRVL的CEO在财报电话会上的原话，记录下电话会上值得重视的要点： 1、连续多个季度上调指引 1）Q2指引方面，公司预计营收约27亿美元（上下浮动5%），同比增长约35%，高于分析师此前预期的26亿美元 显示更多 引用 qinbafrank @"}]}, {"theme": "光互连 / CPO", "count": 11, "examples": [{"url": "https://x.com/aleabitoreddit/status/2060013416170107320", "snippet": "Serenity @aleabitoreddit · 5 月 28 日 翻译自 英语 显示原文 几个月前，一家欧洲出版物称我的 $RPI 想法为： - “集体愚蠢” 并说： - $RPI 股价将：“猛然坠回现实” 然后称其为： - “迷因股”。 财报出来了？远远超出了收入预期。 媒体居然能随意写下所有这些诽谤…… 然后当这些内容老化得如此糟糕时，就假装它从未"}, {"url": "https://x.com/aleabitoreddit/status/2060002002994971046", "snippet": "Serenity @aleabitoreddit · 5 月 28 日 翻译自 英语 显示原文 $SIVE 对我来说是最具吸引力的 CPO / 光子学投资机会。 澄清虚假信息：我没有卖出任何股份，也没有计划卖出一股。 我确实认为，这最终会成为下一个市值 800 亿美元以上的 $LITE，从目前的约 21 亿美元起步。 而且我个人计划增加持股，并支持他们的并购"}]}, {"theme": "国家资本主义 / 产业政策", "count": 10, "examples": [{"url": "https://x.com/unusual_whales/status/2060022534381482041", "snippet": "unusual_whales @unusual_whales · 5 月 28 日 翻译自 英语 显示原文 特朗普政府正在 “制定计划” 以暂停在庇护城市机场处理国际航班，据《时代》周刊报道。 225 364 3,004 53 万"}, {"url": "https://x.com/Polymarket/status/2060842473035837896", "snippet": "Polymarket 已转帖 Polymarket @Polymarket · 9 小时 翻译自 英语 显示原文 刚刚：特朗普公布了计划在白宫舞厅屋顶建造的 “无人机港口” 的首个渲染图。 217 270 3,172 24 万"}]}, {"theme": "中国产业链 / 半导体自给", "count": 7, "examples": [{"url": "https://x.com/LinQingV/status/2056719347725603102", "snippet": "Macro_Lin ｜ 市场观察员 @LinQingV · 5 月 19 日 长鑫存储的材料与耗材供应链全景 显示更多 105 158 557 14 万"}, {"url": "https://x.com/LinQingV/status/2056630439113269617", "snippet": "Macro_Lin ｜ 市场观察员 @LinQingV · 5 月 19 日 今天，长鑫的设备供应链全面爆发。 引用 Macro_Lin ｜ 市场观察员 @LinQingV · 5 月 18 日 长鑫存储扩产的设备供应链全景 91 13 155 13 万"}]}, {"theme": "太空经济", "count": 5, "examples": [{"url": "https://x.com/qinbafrank/status/2059431294740959592", "snippet": "qinbafrank @qinbafrank · 5 月 27 日 RKLB 宣布收购 Motiv，Motiv 带来了经过任务验证的火星遗产，配备先进的多种自由度机器人臂、执行器和驱动电子设备，这些技术支持了历史上一些最具雄心的行星探测任务，包括 NASA 的火星 Perseverance 漫游车。 显示更多 引用 qinbafrank @qinbafran"}, {"url": "https://x.com/qinbafrank/status/2059280701376389577", "snippet": "qinbafrank @qinbafrank · 5 月 26 日 今晚太空经济板块集体爆发，正好一周前聊到太空经济板块关注度从龙头往二线扩散，去年底开始 Call 太空经济板块。4 月初这里 https:// x.com/qinbafrank/sta tus/2041101310179873226?s=46&t=k6rimWsEbo2D2tXolYcM-A"}]}, {"theme": "美伊 / 霍尔木兹 / 油价", "count": 5, "examples": [{"url": "https://x.com/LinQingV/status/2056570338096627871", "snippet": "Macro_Lin ｜ 市场观察员 @LinQingV · 5 月 19 日 不要着眼于那些技术型的小指标，而是看经济领先指标和产业供需指标。 引用 中国政经事实 ChinaFacts @ChinaMacroFacts · 5 月 19 日 上周开始越来越多的人看美股、半导体见大顶，逻辑无非： 贵/油价通胀/美元利率，AI 泡沫提的倒不多了。 历史上看，这些"}, {"url": "https://x.com/qinbafrank/status/2059857547864195369", "snippet": "qinbafrank @qinbafrank · 5月28日 早上刚聊到美伊双方接近一个框架，但仍在争夺关键条款的解释权，军事上则进入“边打边谈”的高压阶段。这就压不住了？短期既然局势压不住，那么市场也会承压。 当然也不看就此进入全面升级，小规模的摩擦和小级别的“边打边谈”还是最可能的情景。 希望不要被打脸 引用 qinbafrank @qinbafrank"}]}, {"theme": "无人机 / 国防", "count": 4, "examples": [{"url": "https://x.com/Polymarket/status/2060842473035837896", "snippet": "Polymarket 已转帖 Polymarket @Polymarket · 9 小时 翻译自 英语 显示原文 刚刚：特朗普公布了计划在白宫舞厅屋顶建造的 “无人机港口” 的首个渲染图。 217 270 3,172 24 万"}, {"url": "https://x.com/qinbafrank/status/2060177357386957039", "snippet": "qinbafrank @qinbafrank · 5月29日 川普的国家资本主义正在四处开花，这次是无人机。看华尔街日报昨晚报道川普政府正在谈判通过五角大楼战略资本办公室资助美国无人机制造商。相同的11亿美元无人机主导计划，目标到2027年生产30万架攻击无人机。 简单梳理下美国的无人机生态： 1）直接受益者： 显示更多 引用 qinbafrank @qin"}]}, {"theme": "AI 软件 / 安全", "count": 4, "examples": [{"url": "https://x.com/qinbafrank/status/2059845057155608629", "snippet": "qinbafrank @qinbafrank · 5月28日 2月份的有聊过一个思考：从中长期而言，技术提升效率是趋势，我们需要思考最终胜出的到底会是哪些玩家？纯AI就能颠覆所有行业，还是说积极拥抱AI而且能彻底变革的行业/产业巨头更有机会？最近跟朋友也有讨论过：AI确实会“吃掉”大量通用型SaaS，但越垂直、越深入产业内部的SaaS，反而价值越大，甚至可能"}, {"url": "https://x.com/qinbafrank/status/2060253500802847116", "snippet": "qinbafrank @qinbafrank 戴尔财报电话需要关注的几点，说实话 4 月中在梳理 CPU 紧缺潮的时候是忽视戴尔了，没想到戴尔也是 cpu 紧缺的最大受益者之一。今天戴尔的电话会，赶紧来补个课。看看业绩暴涨是的核心逻辑是什么？1、戴尔 COO“我们在全部三个领域夺取市场份额 —— 如果算上 AI 服务器，那就是四个。所有四大主要业务：PC、服"}]}, {"theme": "宏观顶部争论", "count": 4, "examples": [{"url": "https://x.com/LinQingV/status/2056570338096627871", "snippet": "Macro_Lin ｜ 市场观察员 @LinQingV · 5 月 19 日 不要着眼于那些技术型的小指标，而是看经济领先指标和产业供需指标。 引用 中国政经事实 ChinaFacts @ChinaMacroFacts · 5 月 19 日 上周开始越来越多的人看美股、半导体见大顶，逻辑无非： 贵/油价通胀/美元利率，AI 泡沫提的倒不多了。 历史上看，这些"}, {"url": "https://x.com/qinbafrank/status/2059857547864195369", "snippet": "qinbafrank @qinbafrank · 5月28日 早上刚聊到美伊双方接近一个框架，但仍在争夺关键条款的解释权，军事上则进入“边打边谈”的高压阶段。这就压不住了？短期既然局势压不住，那么市场也会承压。 当然也不看就此进入全面升级，小规模的摩擦和小级别的“边打边谈”还是最可能的情景。 希望不要被打脸 引用 qinbafrank @qinbafrank"}]}], "heatRows": [{"ticker": "NVDA", "count": 13}, {"ticker": "INTC", "count": 10}, {"ticker": "AMD", "count": 7}, {"ticker": "MU", "count": 6}, {"ticker": "MSFT", "count": 5}, {"ticker": "SNDK", "count": 5}, {"ticker": "NOK", "count": 5}, {"ticker": "ARM", "count": 4}, {"ticker": "MRVL", "count": 4}, {"ticker": "RKLB", "count": 4}, {"ticker": "LITE", "count": 3}, {"ticker": "AAOI", "count": 2}, {"ticker": "NVTS", "count": 2}, {"ticker": "DELL", "count": 2}, {"ticker": "CRDO", "count": 2}, {"ticker": "LUNR", "count": 2}, {"ticker": "RDW", "count": 2}, {"ticker": "ASTS", "count": 2}, {"ticker": "TSEM", "count": 1}, {"ticker": "HOOD", "count": 1}, {"ticker": "BB", "count": 1}, {"ticker": "AVGO", "count": 1}, {"ticker": "IBM", "count": 1}, {"ticker": "UMAC", "count": 1}], "rankRows": [{"ticker": "SNDK", "score": 71.8, "theme": "NAND/LTA", "risk": "成长/质量"}, {"ticker": "CRDO", "score": 69.2, "theme": "datacenter interconnect", "risk": "成长/质量"}, {"ticker": "MU", "score": 63.0, "theme": "memory/HBM/LTA", "risk": "成长/质量"}, {"ticker": "ZS", "score": 62.7, "theme": "AI security", "risk": "成长验证"}, {"ticker": "NVDA", "score": 58.7, "theme": "AI PC/CPU; CPO ecosystem", "risk": "成长/质量"}, {"ticker": "ALAB", "score": 56.5, "theme": "datacenter connectivity", "risk": "投机"}, {"ticker": "MDB", "score": 55.5, "theme": "AI data layer", "risk": "成长验证"}, {"ticker": "WDC", "score": 54.4, "theme": "storage/NAND peer", "risk": "成长/质量"}, {"ticker": "LITE", "score": 53.5, "theme": "CPO lasers", "risk": "成长/质量"}, {"ticker": "AVAV", "score": 51.7, "theme": "drone policy", "risk": "成长验证"}, {"ticker": "FTNT", "score": 50.5, "theme": "AI security", "risk": "成长/质量"}, {"ticker": "DELL", "score": 49.0, "theme": "AI infrastructure integrator", "risk": "成长/质量"}, {"ticker": "LUNR", "score": 48.1, "theme": "space economy", "risk": "成长验证"}, {"ticker": "AMD", "score": 47.6, "theme": "AI PC/CPU", "risk": "成长/质量"}, {"ticker": "SNOW", "score": 46.7, "theme": "AI data cloud", "risk": "成长验证"}, {"ticker": "NOK", "score": 45.2, "theme": "AI-RAN/optical/edge AI", "risk": "价值/再定价"}, {"ticker": "BB", "score": 44.9, "theme": "robotics/embedded security", "risk": "成长/质量"}, {"ticker": "KTOS", "score": 44.3, "theme": "drone policy", "risk": "成长/质量"}, {"ticker": "MRVL", "score": 44.1, "theme": "datacenter interconnect/custom silicon", "risk": "成长/质量"}, {"ticker": "POET", "score": 43.5, "theme": "CPO/light source ecosystem", "risk": "投机"}, {"ticker": "HOOD", "score": 43.5, "theme": "brokerage/crypto/accounts", "risk": "成长/质量"}, {"ticker": "AAOI", "score": 43.0, "theme": "optical modules", "risk": "成长验证"}, {"ticker": "NET", "score": 42.4, "theme": "AI security", "risk": "成长验证"}, {"ticker": "JBL", "score": 42.3, "theme": "optical transceiver manufacturing", "risk": "成长/质量"}], "scatter": [{"ticker": "SNDK", "theme": "NAND/LTA", "growth": 250.99999999999997, "evSales": 18.771, "marketCapB": 251.009171456, "score": 71.8}, {"ticker": "CRDO", "theme": "datacenter interconnect", "growth": 201.5, "evSales": 39.555, "marketCapB": 43.535716352, "score": 69.2}, {"ticker": "MU", "theme": "memory/HBM/LTA", "growth": 196.3, "evSales": 18.776, "marketCapB": 1095.029751808, "score": 63.0}, {"ticker": "ZS", "theme": "AI security", "growth": 25.4, "evSales": 6.593, "marketCapB": 22.595670016, "score": 62.7}, {"ticker": "NVDA", "theme": "AI PC/CPU", "growth": 85.2, "evSales": 19.998, "marketCapB": 5114.022068224, "score": 58.7}, {"ticker": "ALAB", "theme": "datacenter connectivity", "growth": 93.4, "evSales": 57.541, "marketCapB": 58.767212544, "score": 56.5}, {"ticker": "MDB", "theme": "AI data layer", "growth": 25.2, "evSales": 9.461, "marketCapB": 27.011751936, "score": 55.5}, {"ticker": "WDC", "theme": "storage/NAND peer", "growth": 45.5, "evSales": 15.419, "marketCapB": 183.098605568, "score": 54.4}, {"ticker": "LITE", "theme": "CPO lasers", "growth": 90.10000000000001, "evSales": 24.691, "marketCapB": 66.515890176, "score": 53.5}, {"ticker": "AVAV", "theme": "drone policy", "growth": 143.4, "evSales": 6.546, "marketCapB": 10.487395328, "score": 51.7}, {"ticker": "FTNT", "theme": "AI security", "growth": 20.1, "evSales": 13.834, "marketCapB": 101.083496448, "score": 50.5}, {"ticker": "DELL", "theme": "AI infrastructure integrator", "growth": 87.5, "evSales": 2.185, "marketCapB": 273.409769472, "score": 49.0}, {"ticker": "LUNR", "theme": "space economy", "growth": 198.70000000000002, "evSales": 24.895, "marketCapB": 7.03262464, "score": 48.1}, {"ticker": "AMD", "theme": "AI PC/CPU", "growth": 37.8, "evSales": 22.243, "marketCapB": 841.552887808, "score": 47.6}, {"ticker": "SNOW", "theme": "AI data cloud", "growth": 33.5, "evSales": 17.563, "marketCapB": 88.574377984, "score": 46.7}, {"ticker": "NOK", "theme": "AI-RAN/optical/edge AI", "growth": 2.4, "evSales": 4.03, "marketCapB": 82.844811264, "score": 45.2}, {"ticker": "BB", "theme": "robotics/embedded security", "growth": 10.100000000000001, "evSales": 9.39, "marketCapB": 5.27455232, "score": 44.9}, {"ticker": "KTOS", "theme": "drone policy", "growth": 22.6, "evSales": 7.594, "marketCapB": 12.02565632, "score": 44.3}, {"ticker": "MRVL", "theme": "datacenter interconnect/custom silicon", "growth": 27.6, "evSales": 20.737, "marketCapB": 179.488391168, "score": 44.1}, {"ticker": "POET", "theme": "CPO/light source ecosystem", "growth": 1075.3, "evSales": 80, "marketCapB": 2.121197568, "score": 43.5}, {"ticker": "HOOD", "theme": "brokerage/crypto/accounts", "growth": 15.1, "evSales": 17.261, "marketCapB": 84.917633024, "score": 43.5}, {"ticker": "AAOI", "theme": "optical modules", "growth": 51.4, "evSales": 24.757, "marketCapB": 12.711257088, "score": 43.0}, {"ticker": "NET", "theme": "AI security", "growth": 33.5, "evSales": 36.432, "marketCapB": 85.47520512, "score": 42.4}, {"ticker": "JBL", "theme": "optical transceiver manufacturing", "growth": 23.1, "evSales": 1.257, "marketCapB": 38.462038016, "score": 42.3}, {"ticker": "ONDS", "theme": "drone policy", "growth": 1079.8999999999999, "evSales": 52.733, "marketCapB": 6.590026752, "score": 41.5}, {"ticker": "GFS", "theme": "foundry/CPO", "growth": 3.1, "evSales": 6.233, "marketCapB": 43.856863232, "score": 40.2}, {"ticker": "RCAT", "theme": "drone policy", "growth": 849.0999999999999, "evSales": 30.45, "marketCapB": 2.20678784, "score": 39.8}, {"ticker": "AVGO", "theme": "CPO switching/custom silicon", "growth": 29.5, "evSales": 31.739, "marketCapB": 2115.307700224, "score": 39.7}, {"ticker": "CRWD", "theme": "AI security", "growth": 23.3, "evSales": 37.62, "marketCapB": 186.06620672, "score": 39.7}, {"ticker": "IBM", "theme": "quantum/national capitalism", "growth": 9.5, "evSales": 4.905, "marketCapB": 279.897833472, "score": 39.7}, {"ticker": "PANW", "theme": "AI security", "growth": 14.899999999999999, "evSales": 22.821, "marketCapB": 228.450598912, "score": 38.9}, {"ticker": "TSEM", "theme": "semiconductor foundry", "growth": 15.5, "evSales": 16.889, "marketCapB": 30.369568768, "score": 38.0}, {"ticker": "MSFT", "theme": "AI PC/Windows ecosystem", "growth": 18.3, "evSales": 10.657, "marketCapB": 3344.578379776, "score": 37.5}, {"ticker": "ARM", "theme": "AI PC/CPU", "growth": 20.1, "evSales": 76.063, "marketCapB": 377.341575168, "score": 34.2}, {"ticker": "UMAC", "theme": "drone policy", "growth": 296.4, "evSales": 71.793, "marketCapB": 1.51889088, "score": 34.2}, {"ticker": "RDW", "theme": "space economy", "growth": 57.9, "evSales": 13.28, "marketCapB": 4.887432704, "score": 29.3}, {"ticker": "RKLB", "theme": "space economy", "growth": 63.5, "evSales": 80, "marketCapB": 83.05590272, "score": 28.6}, {"ticker": "KULR", "theme": "drone batteries", "growth": 97.89999999999999, "evSales": 11.831, "marketCapB": 0.221109248, "score": 27.8}, {"ticker": "INTC", "theme": "CPU", "growth": 7.199999999999999, "evSales": 11.201, "marketCapB": 576.381648896, "score": 26.0}, {"ticker": "PL", "theme": "space economy", "growth": 41.099999999999994, "evSales": 56.948, "marketCapB": 18.225946624, "score": 25.1}, {"ticker": "ASTS", "theme": "space economy", "growth": 1952.1999999999998, "evSales": 80, "marketCapB": 44.017209344, "score": 19.1}, {"ticker": "KOPN", "theme": "drone optics", "growth": 0.1, "evSales": 24.952, "marketCapB": 1.044474944, "score": 8.5}, {"ticker": "WOLF", "theme": "power semis", "growth": -19.0, "evSales": 4.956, "marketCapB": 2.865540608, "score": 7.0}, {"ticker": "NVTS", "theme": "power semis", "growth": -38.7, "evSales": 80, "marketCapB": 6.303950336, "score": 0}], "radar": [{"ticker": "SNDK", "values": [100.0, 78.4, 90.9, 61.4, 54.5, 38.5]}, {"ticker": "CRDO", "values": [100.0, 76.1, 75.0, 43.2, 72.7, 15.4]}, {"ticker": "MU", "values": [100.0, 80.7, 88.6, 40.9, 34.1, 46.2]}, {"ticker": "ZS", "values": [43.2, 67.0, 77.3, 100.0, 88.6, 7.7]}, {"ticker": "NVDA", "values": [68.2, 87.5, 79.5, 63.6, 40.9, 100.0]}, {"ticker": "ALAB", "values": [75.0, 79.5, 43.2, 45.5, 61.4, 7.7]}], "radarAxes": ["增长", "盈利", "估值", "FCF", "现金", "热度"]}</script>
+  <script>
+    const data = JSON.parse(document.getElementById('report-data').textContent);
+    const colors = ['#2f66d0', '#16845b', '#b86e00', '#c53a50', '#177c95', '#7256c8', '#475467', '#0f766e'];
+    const svgns = 'http://www.w3.org/2000/svg';
+    function el(name, attrs = {}, text = '') {
+      const node = document.createElementNS(svgns, name);
+      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+      if (text) node.textContent = text;
+      return node;
+    }
+    function clear(container) { container.textContent = ''; }
+    function barChart(id, rows, labelKey, valueKey, opts = {}) {
+      const container = document.getElementById(id); clear(container);
+      const width = container.clientWidth || 580, rowH = opts.rowH || 26, left = opts.left || 150, right = 42, top = 16;
+      const height = Math.max(280, top + rows.length * rowH + 18);
+      const svg = el('svg', {viewBox:`0 0 ${width} ${height}`, role:'img'});
+      const max = Math.max(...rows.map(r => r[valueKey]), 1);
+      rows.forEach((r, i) => {
+        const y = top + i * rowH;
+        const w = (width - left - right) * r[valueKey] / max;
+        svg.appendChild(el('text', {x: 0, y: y + 16, class:'label'}, String(r[labelKey]).slice(0, 24)));
+        svg.appendChild(el('rect', {x: left, y: y + 4, width: Math.max(2, w), height: 14, rx: 4, fill: colors[i % colors.length]}));
+        svg.appendChild(el('text', {x: left + w + 8, y: y + 16, class:'label'}, String(r[valueKey])));
+      });
+      container.appendChild(svg);
+    }
+    function scatterChart(id, rows) {
+      const container = document.getElementById(id); clear(container);
+      const width = container.clientWidth || 580, height = 330, m = {l:58, r:18, t:20, b:44};
+      const svg = el('svg', {viewBox:`0 0 ${width} ${height}`, role:'img'});
+      const xMax = Math.max(60, ...rows.map(r => r.growth));
+      const yMax = Math.max(30, ...rows.map(r => r.evSales));
+      const x = v => m.l + (width - m.l - m.r) * Math.max(0, Math.min(v, xMax)) / xMax;
+      const y = v => height - m.b - (height - m.t - m.b) * Math.max(0, Math.min(v, yMax)) / yMax;
+      for (let i = 0; i <= 4; i++) {
+        const yy = m.t + i * (height - m.t - m.b) / 4;
+        svg.appendChild(el('line', {x1:m.l, x2:width-m.r, y1:yy, y2:yy, stroke:'#e5eaf0'}));
+      }
+      svg.appendChild(el('line', {x1:m.l, x2:width-m.r, y1:height-m.b, y2:height-m.b, stroke:'#98a2b3'}));
+      svg.appendChild(el('line', {x1:m.l, x2:m.l, y1:m.t, y2:height-m.b, stroke:'#98a2b3'}));
+      svg.appendChild(el('text', {x:width/2-54, y:height-10, class:'label'}, '收入增速 %'));
+      svg.appendChild(el('text', {x:8, y:16, class:'label'}, 'EV/Sales'));
+      rows.forEach((r, i) => {
+        const radius = Math.max(4, Math.min(15, Math.sqrt(r.marketCapB) / 3));
+        svg.appendChild(el('circle', {cx:x(r.growth), cy:y(r.evSales), r:radius, fill:colors[i % colors.length], opacity:0.72}));
+        svg.appendChild(el('text', {x:x(r.growth)+radius+3, y:y(r.evSales)+4, class:'label'}, r.ticker));
+      });
+      container.appendChild(svg);
+    }
+    function radarChart(id, rows, axes) {
+      const container = document.getElementById(id); clear(container);
+      const width = container.clientWidth || 580, height = 330, cx = width / 2, cy = 166, radius = 112;
+      const svg = el('svg', {viewBox:`0 0 ${width} ${height}`, role:'img'});
+      for (let ring = 1; ring <= 4; ring++) {
+        const pts = axes.map((_, i) => {
+          const a = -Math.PI / 2 + i * 2 * Math.PI / axes.length;
+          const rr = radius * ring / 4;
+          return `${cx + Math.cos(a) * rr},${cy + Math.sin(a) * rr}`;
+        }).join(' ');
+        svg.appendChild(el('polygon', {points:pts, fill:'none', stroke:'#e5eaf0'}));
+      }
+      axes.forEach((axis, i) => {
+        const a = -Math.PI / 2 + i * 2 * Math.PI / axes.length;
+        svg.appendChild(el('line', {x1:cx, y1:cy, x2:cx+Math.cos(a)*radius, y2:cy+Math.sin(a)*radius, stroke:'#e5eaf0'}));
+        svg.appendChild(el('text', {x:cx+Math.cos(a)*(radius+22)-18, y:cy+Math.sin(a)*(radius+22)+4, class:'label'}, axis));
+      });
+      rows.forEach((r, idx) => {
+        const pts = r.values.map((v, i) => {
+          const a = -Math.PI / 2 + i * 2 * Math.PI / axes.length;
+          const rr = radius * Math.max(0, Math.min(100, v)) / 100;
+          return `${cx + Math.cos(a) * rr},${cy + Math.sin(a) * rr}`;
+        }).join(' ');
+        svg.appendChild(el('polygon', {points:pts, fill:colors[idx % colors.length], opacity:0.13, stroke:colors[idx % colors.length], 'stroke-width':2}));
+        svg.appendChild(el('text', {x:18, y:24 + idx*18, fill:colors[idx % colors.length], 'font-size':12}, r.ticker));
+      });
+      container.appendChild(svg);
+    }
+    function render() {
+      barChart('themeChart', data.themeRows.slice(0, 11), 'theme', 'count', {left: 160, rowH: 25});
+      barChart('heatChart', data.heatRows.slice(0, 18), 'ticker', 'count', {left: 58, rowH: 24});
+      barChart('rankChart', data.rankRows, 'ticker', 'score', {left: 58, rowH: 22});
+      scatterChart('scatterChart', data.scatter);
+      radarChart('radarChart', data.radar, data.radarAxes);
+    }
+    window.addEventListener('resize', render);
+    render();
+  </script>
+</body>
+</html>

@@ -1,9 +1,10 @@
 # 小红书股票情绪研报
 
-纯静态 HTML 站点，包含两份报告：
+纯静态 HTML 站点，包含三份报告：
 
 - `reports/reverse-indicator.html`：小红书散户被套反指报告
 - `reports/earning-crowding.html`：小红书挣钱效应拥挤度报告
+- `reports/x-timeline-us-stocks.html`：X 时间线美股与宏观赔率报告
 
 ## Vercel 部署
 
